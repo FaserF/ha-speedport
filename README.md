@@ -1,11 +1,13 @@
 # Telekom Speedport (for Home Assistant)
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release](https://img.shields.io/github/release/FaserF/ha-speedport.svg?style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-speedport/latest/speedport.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-speedport.svg?style=flat-square)](LICENSE)
 [![hacs](https://img.shields.io/badge/HACS-custom-orange.svg?style=flat-square)](https://hacs.xyz)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=speedport)
 [![CI Orchestrator](https://img.shields.io/github/actions/workflow/status/FaserF/ha-speedport/ci-orchestrator.yml?label=CI)](https://github.com/FaserF/ha-speedport/actions/workflows/ci-orchestrator.yml)
+<!-- ha-marketplace:exclude-end -->
 
 A high-performance, modern Home Assistant integration for Telekom Speedport routers. Monitor your internet connection, track connected devices, manage WiFi, and control your router directly from Home Assistant.
 
@@ -87,13 +89,14 @@ Most Telekom Speedport routers are closed systems with limited external access. 
   - **Visit Button**: Direct link to your router's web interface from the device page.
   - **Firmware & Model**: Accurate display of your router's hardware model and current firmware version.
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### HACS (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FaserF&repository=ha-speedport&category=integration)
 
-1. Open HACS in Home Assistant.
+1. Open Home Assistant Marketplace (fka HACS) in Home Assistant.
 2. Click on the three dots in the top right corner and select **Custom repositories**.
 3. Add `https://github.com/FaserF/ha-speedport` with category **Integration**.
 4. Search for "Speedport".
@@ -104,6 +107,7 @@ Most Telekom Speedport routers are closed systems with limited external access. 
 1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-speedport/releases).
 2. Extract the `custom_components/speedport` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 

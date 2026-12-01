@@ -1,5 +1,12 @@
 # Hermes Fleet Configuration
 type: ha-integration
+
+ha_integration:
+  domain: speedport
+  categories:
+    - computers_network.routers_network
+    - presence_location.network_presence
+  min_ha_version: "2026.3.0"
 profile: full
 openhands:
   enabled: true
