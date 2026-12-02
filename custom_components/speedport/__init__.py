@@ -9,6 +9,7 @@ try:
     import probatio as vol
 except ImportError:
     import voluptuous as vol  # type: ignore[no-redef]
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import (
@@ -36,6 +37,7 @@ from .const import (
     SERVICE_WPS_ON,
 )
 from .coordinator import SpeedportDataCoordinator
+from .diagnostics import TO_REDACT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -154,7 +156,9 @@ def _register_services(hass: HomeAssistant) -> None:
         coordinator: SpeedportDataCoordinator = hass.data[DOMAIN][entry_id][
             DATA_COORDINATOR
         ]
-        return coordinator.data.raw if coordinator.data else {}
+        if not coordinator.data:
+            return {}
+        return async_redact_data(coordinator.data.raw, TO_REDACT)
 
     async def _handle_generate_report(call: ServiceCall) -> ServiceResponse:
         """Handle the service call."""
@@ -218,7 +222,7 @@ def _register_services(hass: HomeAssistant) -> None:
         _handle_wps_on,
         schema=vol.Schema({vol.Optional("entry_id"): cv.string}),
     )
-    hass.services.async_register(
+    hass.services.async_register_admin_service(
         DOMAIN,
         SERVICE_GET_RAW_DATA,
         _handle_get_raw_data,

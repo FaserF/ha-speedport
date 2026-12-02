@@ -144,9 +144,12 @@ TO_REDACT: set[str] = {
     "session_id",
     "sid",
     "token",
-    # VPN credentials
+    # VPN & WiFi credentials
     "vpn_act_users",
     "vpn_users",
+    "wlan_wpa_key",
+    "wlan_wep_key",
+    "wlan_guest_wpa_key",
 }
 
 

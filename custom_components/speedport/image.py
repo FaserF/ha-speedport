@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import logging
 
+import segno
 from homeassistant.components.image import ImageEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
@@ -118,8 +119,6 @@ class SpeedportWifiQrImage(ImageEntity):
 
         # Generate QR code
         try:
-            import segno
-
             qr = segno.make(qr_string)
             buf = io.BytesIO()
             qr.save(buf, kind="png", border=2, scale=10)

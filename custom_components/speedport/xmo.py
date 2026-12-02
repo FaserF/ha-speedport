@@ -325,7 +325,7 @@ class SagemcomXmoClient:
             try:
                 parameters = response_actions[index]["callbacks"][0]["parameters"]
                 values[key] = parameters.get("value")
-            except IndexError, KeyError, TypeError:
+            except (IndexError, KeyError, TypeError):
                 values[key] = None
         return values
 
@@ -364,7 +364,7 @@ def build_sagemcom_data(
     def _integer(key: str) -> int | None:
         try:
             return int(values[key])
-        except KeyError, TypeError, ValueError:
+        except (KeyError, TypeError, ValueError):
             return None
 
     def _boolean(key: str) -> bool | None:

@@ -355,7 +355,7 @@ class SpeedportSensor(SpeedportEntity, SensorEntity):
         if key in SIGNAL_STRENGTH_KEYS:
             try:
                 return None if val is None or float(val) == 0 else val
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 return None
 
         # For numeric data rate sensors, try to return int
@@ -365,7 +365,7 @@ class SpeedportSensor(SpeedportEntity, SensorEntity):
         ):
             try:
                 return int(val) if val is not None else None
-            except TypeError, ValueError:
+            except (TypeError, ValueError):
                 return None
 
         # Handle timestamp sensors
@@ -376,7 +376,7 @@ class SpeedportSensor(SpeedportEntity, SensorEntity):
                     second=0
                 )
                 return date.replace(tzinfo=ROUTER_TIME_ZONE)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 return None
 
         return val
@@ -407,7 +407,26 @@ class SpeedportSensor(SpeedportEntity, SensorEntity):
                 ]
             }
         if self.entity_description.key == "calls":
-            return {"calls": data.calls}
+            return {
+                "calls": [
+                    {
+                        k: v
+                        for k, v in call.items()
+                        if k
+                        not in (
+                            "number",
+                            "phone_number",
+                            "remote_number",
+                            "caller",
+                            "called",
+                            "dialed",
+                            "name",
+                        )
+                    }
+                    for call in data.calls
+                    if isinstance(call, dict)
+                ]
+            }
         return {}
 
 
@@ -468,5 +487,5 @@ class SpeedportMeshNodeSensor(SpeedportEntity, SensorEntity):
             if not val:
                 return None
             return round(int(val) / 1000000, 2)
-        except ValueError, TypeError, AttributeError:
+        except (ValueError, TypeError, AttributeError):
             return None

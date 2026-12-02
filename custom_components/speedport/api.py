@@ -381,7 +381,7 @@ class SpeedportClient:
                     r"(?:_httoken|httoken|_tn)\s*=\s*['\"]?(\d+)", text
                 ):
                     token = match.group(1)
-                    _LOGGER.debug("Found httoken from %s: %s", page_url, token)
+                    _LOGGER.debug("Found httoken from %s", page_url)
                     if not no_cache:
                         self._cached_httokens[page_url] = token
                     return token
@@ -472,7 +472,7 @@ class SpeedportClient:
                     )
 
                 return data
-        except aiohttp.ClientError as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             raise SpeedportConnectionError(f"GET {url} failed: {exc}") from exc
 
     async def _post_json(
@@ -544,7 +544,7 @@ class SpeedportClient:
                     return {}
 
                 return _parse_response(text, key=key, fallback_key=fallback_key)
-        except aiohttp.ClientError as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             raise SpeedportConnectionError(f"POST {url} failed: {exc}") from exc
 
     async def set_wifi(self, on: bool) -> bool:
@@ -624,7 +624,7 @@ class SpeedportClient:
             return None
         try:
             lock_secs = int(str(raw_lock).strip())
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return None
         return lock_secs if lock_secs > 0 else None
 
@@ -759,7 +759,7 @@ class SpeedportClient:
                 if self._is_login_locked_or_error(result):
                     raise SpeedportAuthError("Invalid router password")
                 break
-        except SpeedportConnectionError, SpeedportAuthError:
+        except (SpeedportConnectionError, SpeedportAuthError):
             # Re-raise connection/auth errors immediately without falling back to MD5
             raise
         except Exception as exc:
@@ -916,6 +916,8 @@ class SpeedportClient:
                 for k, v in overview.items():
                     if k not in raw or not raw[k]:
                         raw[k] = v
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                raise
             except Exception as exc:
                 _LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
 
@@ -977,6 +979,8 @@ class SpeedportClient:
                     result = await self._get_json(path, referer=referer, auth=auth)
                     if result:
                         raw.update(result)
+                except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                    raise
                 except Exception as exc:
                     _LOGGER.debug("Failed to fetch %s: %s", path, exc)
 
@@ -1011,6 +1015,8 @@ class SpeedportClient:
             for k, v in heartbeat.items():
                 if k not in raw or not raw[k]:
                     raw[k] = v
+        except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+            raise
         except Exception as exc:
             _LOGGER.debug("Login.json heartbeat failed: %s", exc)
 
@@ -1056,8 +1062,13 @@ class SpeedportClient:
                         )
                     ):
                         break
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                raise
             except Exception as exc:
                 _LOGGER.debug("Failed to fetch %s: %s", device_path, exc)
+
+        if not raw and not devices_raw:
+            raise SpeedportConnectionError("No data returned from Speedport router")
 
         return self._build_data(raw, devices_raw, totr64_stats=totr64_stats)
 
@@ -1238,7 +1249,7 @@ class SpeedportClient:
                 if val is None:
                     return default
                 return int(val)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 return default
 
         def _bool(val: Any) -> bool | None:
