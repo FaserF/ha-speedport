@@ -9,7 +9,7 @@ import segno
 from homeassistant.components.image import ImageEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import EntityCategory
-from homeassistant.core import HomeAssistant
+from homeassistant.core import HomeAssistant, callback
 from homeassistant.helpers.device_registry import DeviceInfo
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.util import dt as dt_util
@@ -30,23 +30,24 @@ async def async_setup_entry(
         DATA_COORDINATOR
     ]
 
-    if not coordinator.data:
-        return
+    added_types: set[str] = set()
 
-    _LOGGER.debug("Setting up Speedport image platform for %s", entry.title)
+    @callback
+    def _async_add_qr_images() -> None:
+        if not coordinator.data:
+            return
+        entities: list[ImageEntity] = []
+        if coordinator.data.wlan_ssid and "main" not in added_types:
+            added_types.add("main")
+            entities.append(SpeedportWifiQrImage(hass, coordinator, entry, "main"))
+        if coordinator.data.wlan_guest_ssid and "guest" not in added_types:
+            added_types.add("guest")
+            entities.append(SpeedportWifiQrImage(hass, coordinator, entry, "guest"))
+        if entities:
+            async_add_entities(entities)
 
-    entities: list[ImageEntity] = []
-
-    # Main Wi-Fi QR Code
-    if coordinator.data.wlan_ssid:
-        entities.append(SpeedportWifiQrImage(hass, coordinator, entry, "main"))
-
-    # Guest Wi-Fi QR Code
-    if coordinator.data.wlan_guest_ssid:
-        entities.append(SpeedportWifiQrImage(hass, coordinator, entry, "guest"))
-
-    if entities:
-        async_add_entities(entities)
+    entry.async_on_unload(coordinator.async_add_listener(_async_add_qr_images))
+    _async_add_qr_images()
 
 
 class SpeedportWifiQrImage(ImageEntity):
