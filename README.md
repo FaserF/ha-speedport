@@ -40,8 +40,8 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 | **OpenWrt-kompatible Wi-Fi 6/7 Router & Gateways** | Native Ubus/RPC, WireGuard, SQM & Präsenz-Erkennung in Home Assistant | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-router) |
 | **Home Assistant Green / Yellow Zentrale** | Dedizierter, stromsparender 24/7 Smart-Home-Host | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-hardware) |
 
-
 ---
+
 ## 🧭 Quick Links
 
 | | | | |
@@ -50,6 +50,7 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 | [🧱 Entities](#-entities) | [📶 Supported Models](#-supported-models) | [🧑‍💻 Development](#-development) | [📄 License](#-license) |
 
 ### Why use this integration?
+
 Most Telekom Speedport routers are closed systems with limited external access. This integration uses the native web interface APIs (JSON-based) to provide real-time monitoring and control without needing any special firmware or hacks. It is designed to be stable, lightweight, and fully compatible with modern Home Assistant standards.
 
 ## 📶 Supported Models
@@ -123,10 +124,12 @@ Click **Configure** on the integration page to adjust the **Update Interval** (d
 ## ⚠️ Troubleshooting & Known Limitations
 
 ### Telekom Zuhause App — "The device list could not be loaded"
+
 Speedport routers typically enforce a single active session lock. Because Home Assistant periodically polls the router's API to fetch updates, keeping the session open continuously blocks background administration synchronization (like TR-069 / EasySupport) that the Telekom cloud uses to query the router. As a result, the **Telekom Zuhause app** eventually fails to show connected devices and displays:
 > *"The device list could not be loaded. Please try again."*
 
 **Solution/Workaround:**
+
 1. Navigate to **Settings > Devices & Services** in Home Assistant.
 2. Find the **Telekom Speedport** integration and click **Configure**.
 3. Check the option **Log out after each fetch (prevents Telekom Zuhause App lockout)**.
@@ -158,11 +161,13 @@ The integration provides the following entities (depending on your router model)
 ## 🧑‍💻 Development
 
 This project uses modern Python development tools:
+
 - `ruff` for linting and formatting
 - `mypy` for static typing
 - `pytest` for unit testing
 
 ### Setup
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
