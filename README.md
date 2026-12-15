@@ -1,11 +1,13 @@
 # Telekom Speedport (for Home Assistant)
 
+<!-- ha-marketplace:exclude-start -->
 [![GitHub Release](https://img.shields.io/github/release/FaserF/ha-speedport.svg?style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-speedport/latest/speedport.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-speedport.svg?style=flat-square)](LICENSE)
 [![hacs](https://img.shields.io/badge/HACS-custom-orange.svg?style=flat-square)](https://hacs.xyz)
 [![Add to Home Assistant](https://my.home-assistant.io/badges/config_flow_start.svg)](https://my.home-assistant.io/redirect/config_flow_start/?domain=speedport)
 [![CI Orchestrator](https://img.shields.io/github/actions/workflow/status/FaserF/ha-speedport/ci-orchestrator.yml?label=CI)](https://github.com/FaserF/ha-speedport/actions/workflows/ci-orchestrator.yml)
+<!-- ha-marketplace:exclude-end -->
 
 A high-performance, modern Home Assistant integration for Telekom Speedport routers. Monitor your internet connection, track connected devices, manage WiFi, and control your router directly from Home Assistant.
 

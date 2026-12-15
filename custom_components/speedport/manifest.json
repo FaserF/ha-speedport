@@ -1,8 +1,14 @@
 {
   "domain": "speedport",
   "name": "Telekom Speedport",
+  "categories": [
+    "computers_network.routers_network"
+  ],
   "codeowners": [],
   "config_flow": true,
+  "connectivity": [
+    "network"
+  ],
   "dependencies": [
     "network"
   ],
