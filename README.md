@@ -40,8 +40,8 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 | **OpenWrt-kompatible Wi-Fi 6/7 Router & Gateways** | Native Ubus/RPC, WireGuard, SQM & Präsenz-Erkennung in Home Assistant | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-router) |
 | **Home Assistant Green / Yellow Zentrale** | Dedizierter, stromsparender 24/7 Smart-Home-Host | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-hardware) |
 
-
 ---
+
 ## 🧭 Quick Links
 
 | | | | |
@@ -50,6 +50,7 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 | [🧱 Entities](#-entities) | [📶 Supported Models](#-supported-models) | [🧑‍💻 Development](#-development) | [📄 License](#-license) |
 
 ### Why use this integration?
+
 Most Telekom Speedport routers are closed systems with limited external access. This integration uses the native web interface APIs (JSON-based) to provide real-time monitoring and control without needing any special firmware or hacks. It is designed to be stable, lightweight, and fully compatible with modern Home Assistant standards.
 
 ## 📶 Supported Models
@@ -57,8 +58,9 @@ Most Telekom Speedport routers are closed systems with limited external access. 
 | Model | Status | Notes |
 | :--- | :--- | :--- |
 | **Speedport W 724V** | ✅ **Tested** | Primary development model. |
-| **Speedport Smart 4R Typ A** | ✅ **Tested** | Confirmed working by user ([#10](https://github.com/FaserF/ha-speedport/issues/10)). |
+| **Speedport Smart 4R Typ A** | ✅ **Tested** | Confirmed working by user ([#10](https://github.com/FaserF/ha-speedport/issues/10)). Supports AES-CCM encrypted `getChallenge`, CSRF `httoken`, and automatic HTTP → HTTPS redirect upgrade. |
 | **Speedport Smart 4 Typ B** | ✅ **Tested** | Confirmed working by user ([#23](https://github.com/FaserF/ha-speedport/issues/23)). |
+| **Speedport Smart 4 Typ A** | ✅ **Tested** | Confirmed working by user ([#186](https://github.com/FaserF/ha-speedport/issues/186)). |
 | Speedport Smart 1 / 2 / 3 / 4 | ⚠️ Theoretical | Should work via encrypted API, but untested. |
 | Speedport Smart 3 / 4 (other types) | ⚠️ Theoretical | Should work via encrypted/plain API, but untested. |
 | Speedport Pro / Pro Plus | ⚠️ Theoretical | Should work via encrypted API, but untested. |
@@ -89,13 +91,14 @@ Most Telekom Speedport routers are closed systems with limited external access. 
   - **Visit Button**: Direct link to your router's web interface from the device page.
   - **Firmware & Model**: Accurate display of your router's hardware model and current firmware version.
 
+<!-- ha-marketplace:exclude-start -->
 ## 📦 Installation
 
-### HACS (Recommended)
+### Home Assistant Marketplace (fka HACS) (Recommended)
 
 [![Open your Home Assistant instance and open a repository inside the Home Assistant Community Store.](https://my.home-assistant.io/badges/hacs_repository.svg)](https://my.home-assistant.io/redirect/hacs_repository/?owner=FaserF&repository=ha-speedport&category=integration)
 
-1. Open HACS in Home Assistant.
+1. Open Home Assistant Marketplace (fka HACS) in Home Assistant.
 2. Click on the three dots in the top right corner and select **Custom repositories**.
 3. Add `https://github.com/FaserF/ha-speedport` with category **Integration**.
 4. Search for "Speedport".
@@ -106,6 +109,7 @@ Most Telekom Speedport routers are closed systems with limited external access. 
 1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-speedport/releases).
 2. Extract the `custom_components/speedport` folder into your Home Assistant's `custom_components` directory.
 3. Restart Home Assistant.
+<!-- ha-marketplace:exclude-end -->
 
 ## ⚙️ Configuration
 
@@ -120,10 +124,12 @@ Click **Configure** on the integration page to adjust the **Update Interval** (d
 ## ⚠️ Troubleshooting & Known Limitations
 
 ### Telekom Zuhause App — "The device list could not be loaded"
+
 Speedport routers typically enforce a single active session lock. Because Home Assistant periodically polls the router's API to fetch updates, keeping the session open continuously blocks background administration synchronization (like TR-069 / EasySupport) that the Telekom cloud uses to query the router. As a result, the **Telekom Zuhause app** eventually fails to show connected devices and displays:
 > *"The device list could not be loaded. Please try again."*
 
 **Solution/Workaround:**
+
 1. Navigate to **Settings > Devices & Services** in Home Assistant.
 2. Find the **Telekom Speedport** integration and click **Configure**.
 3. Check the option **Log out after each fetch (prevents Telekom Zuhause App lockout)**.
@@ -155,11 +161,13 @@ The integration provides the following entities (depending on your router model)
 ## 🧑‍💻 Development
 
 This project uses modern Python development tools:
+
 - `ruff` for linting and formatting
 - `mypy` for static typing
 - `pytest` for unit testing
 
 ### Setup
+
 ```bash
 python3 -m venv venv
 source venv/bin/activate
@@ -167,5 +175,9 @@ pip install -r requirements_test.txt
 ```
 
 ## 📄 License
+
+## Credits & Acknowledgements
+
+- **[stevenrudolphcom/telekom-devices](https://github.com/stevenrudolphcom/telekom-devices)** ([@stevenrudolphcom](https://github.com/stevenrudolphcom)): Contributed the Speedport Pro Plus Sagemcom XMO/SHA-512 integration, `Refresh Router Details` button entity, additional diagnostics redactions, and the optional Lovelace Router Flyout Card.
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

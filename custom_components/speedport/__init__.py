@@ -9,6 +9,7 @@ try:
     import probatio as vol
 except ImportError:
     import voluptuous as vol  # type: ignore[no-redef]
+from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST
 from homeassistant.core import (
@@ -17,7 +18,6 @@ from homeassistant.core import (
     ServiceResponse,
     SupportsResponse,
 )
-from homeassistant.exceptions import ConfigEntryAuthFailed, ConfigEntryNotReady
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import config_validation as cv
 
@@ -36,6 +36,7 @@ from .const import (
     SERVICE_WPS_ON,
 )
 from .coordinator import SpeedportDataCoordinator
+from .diagnostics import TO_REDACT
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -58,17 +59,7 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         host=host, password=password, session=session, use_https=use_https
     )
 
-    try:
-        await client.login()
-    except SpeedportAuthError as err:
-        raise ConfigEntryAuthFailed(f"Authentication failed: {err}") from err
-    except (SpeedportConnectionError, Exception) as err:
-        raise ConfigEntryNotReady(
-            f"Cannot connect to Speedport at {host}: {err}"
-        ) from err
-
     coordinator = SpeedportDataCoordinator(hass, entry, client)
-    await coordinator.async_config_entry_first_refresh()
 
     hass.data.setdefault(DOMAIN, {})[entry.entry_id] = {
         DATA_COORDINATOR: coordinator,
@@ -76,6 +67,28 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     }
 
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    async def _async_initial_sync() -> None:
+        try:
+            await client.login()
+        except SpeedportAuthError as err:
+            _LOGGER.error("Speedport authentication failed for %s: %s", host, err)
+            entry.async_start_reauth(hass)
+            return
+        except (SpeedportConnectionError, Exception) as err:
+            _LOGGER.warning(
+                "Initial Speedport connection failed for %s (%s); coordinator will retry",
+                host,
+                err,
+            )
+            return
+        await coordinator.async_refresh()
+
+    entry.async_create_background_task(
+        hass,
+        _async_initial_sync(),
+        f"{DOMAIN}_initial_sync_{entry.entry_id}",
+    )
 
     # Register services (only once per integration)
     if not hass.services.has_service(DOMAIN, SERVICE_REBOOT):
@@ -154,7 +167,9 @@ def _register_services(hass: HomeAssistant) -> None:
         coordinator: SpeedportDataCoordinator = hass.data[DOMAIN][entry_id][
             DATA_COORDINATOR
         ]
-        return coordinator.data.raw if coordinator.data else {}
+        if not coordinator.data:
+            return {}
+        return async_redact_data(coordinator.data.raw, TO_REDACT)
 
     async def _handle_generate_report(call: ServiceCall) -> ServiceResponse:
         """Handle the service call."""
@@ -218,7 +233,7 @@ def _register_services(hass: HomeAssistant) -> None:
         _handle_wps_on,
         schema=vol.Schema({vol.Optional("entry_id"): cv.string}),
     )
-    hass.services.async_register(
+    hass.services.async_register_admin_service(
         DOMAIN,
         SERVICE_GET_RAW_DATA,
         _handle_get_raw_data,

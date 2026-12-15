@@ -3,6 +3,7 @@
 Supports multiple generations of Speedport routers:
 - Older models (e.g. W 724V): Plain JSON, MD5 login, httoken CSRF.
 - Newer models (e.g. Smart 3/4, Pro): AES-CCM encrypted JSON, SHA256 challenge-response login.
+- Speedport Pro Plus: Sagemcom XMO API with SHA512 challenge-response login.
 """
 
 from __future__ import annotations
@@ -13,27 +14,32 @@ import logging
 import re
 import time
 from contextlib import suppress
-from dataclasses import dataclass, field
 from hashlib import md5, sha256
 from typing import Any, cast
+from urllib.parse import urlencode
 
 import aiohttp
 from Crypto.Cipher import AES
 from yarl import URL
+
+from .models import (
+    SpeedportAuthError,
+    SpeedportConnectionError,
+    SpeedportData,
+    WlanDevice,
+    _format_mac,
+)
+from .xmo import (
+    XMO_STATUS_PATHS,
+    SagemcomXmoClient,
+    build_sagemcom_data,
+)
 
 _LOGGER = logging.getLogger(__name__)
 
 # The default key used for initial/public encrypted communication on newer models
 DEFAULT_KEY = "cdc0cac1280b516e674f0057e4929bca84447cca8425007e33a88a5cf598a190"
 HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
-
-
-def _format_mac(mac: str) -> str:
-    """Format the mac address string to lowercase with colons."""
-    to_test = mac.lower().replace("-", "").replace(":", "")
-    if len(to_test) == 12:
-        return ":".join(to_test[i : i + 2] for i in range(0, 12, 2))
-    return mac.lower()
 
 
 def _simplify_response(data: list[dict[str, Any]]) -> dict[str, Any]:
@@ -138,167 +144,10 @@ def _parse_response(
     return {}
 
 
-@dataclass
-class WlanDevice:
-    """Represents a device connected to the Speedport router."""
-
-    mac: str = ""
-    hostname: str = ""
-    ip: str = ""
-    speed: str = ""
-    downspeed: str = ""
-    upspeed: str = ""
-    type: str = ""
-    connected: bool = True
-    rssi: str = ""
-    fix_dhcp: str = ""
-    ipv6: str = ""
-    gua_ipv6: str = ""
-    ula_ipv6: str = ""
-    hasui: str = ""
-    reservedip: str = ""
-    slave: str = ""
-    use_dhcp: str = ""
-    wifi: str = ""
-    id: str = ""
-
-    @classmethod
-    def from_dict(cls, data: dict[str, Any]) -> WlanDevice:
-        """Create a WlanDevice from raw device API data."""
-        raw_mac = data.get(
-            "mdevice_mac",
-            data.get("device_mac", data.get("mac_addr", data.get("mac", ""))),
-        )
-        return cls(
-            mac=_format_mac(raw_mac) if raw_mac else "",
-            hostname=data.get(
-                "mdevice_name",
-                data.get(
-                    "mdevice_hostname",
-                    data.get("device_name", data.get("hostname", data.get("name", ""))),
-                ),
-            ),
-            ip=data.get(
-                "mdevice_ipv4",
-                data.get("device_ipv4", data.get("ip_addr", data.get("ip", ""))),
-            ),
-            speed=data.get("mdevice_speed", data.get("device_speed", "")),
-            downspeed=data.get("mdevice_downspeed", data.get("device_downspeed", "")),
-            upspeed=data.get("mdevice_upspeed", data.get("device_upspeed", "")),
-            type=data.get("mdevice_type", data.get("device_type", "")),
-            connected=str(
-                data.get("mdevice_connected", data.get("device_connected", "1"))
-            )
-            in ("1", "true", "on"),
-            rssi=data.get("mdevice_rssi", data.get("device_rssi", "")),
-            fix_dhcp=data.get("mdevice_fix_dhcp", data.get("device_fix_dhcp", "")),
-            ipv6=data.get("mdevice_ipv6", data.get("device_ipv6", "")),
-            gua_ipv6=data.get("mdevice_gua_ipv6", data.get("gua_ipv6", "")),
-            ula_ipv6=data.get("mdevice_ula_ipv6", data.get("ula_ipv6", "")),
-            hasui=data.get("mdevice_hasui", data.get("hasui", "")),
-            reservedip=data.get("mdevice_reservedip", data.get("reservedip", "")),
-            slave=data.get("mdevice_slave", data.get("slave", "")),
-            use_dhcp=data.get("mdevice_use_dhcp", data.get("use_dhcp", "")),
-            wifi=data.get("mdevice_wifi", data.get("wifi", "")),
-            id=data.get("mdevice_id", data.get("id", "")),
-        )
-
-
-@dataclass
-class SpeedportData:
-    """All data fetched from a Speedport router."""
-
-    # Device info
-    device_name: str = "Speedport"
-    firmware_version: str = ""
-    serial_number: str = ""
-    mac: str = ""
-
-    # Connection status
-    online_status: str = ""
-    router_state: str = ""
-    dsl_link_status: str = ""
-    dsl_downstream: int | None = None
-    dsl_upstream: int | None = None
-    inet_download: int | None = None
-    inet_upload: int | None = None
-    inet_uptime: str = ""
-    dsl_pop: str = ""
-
-    # WiFi
-    use_wlan: bool | None = None
-    wlan_ssid: str = ""
-    wlan_5ghz_ssid: str = ""
-    wlan_guest_active: bool | None = None
-    wlan_guest_ssid: str = ""
-    wlan_office_active: bool | None = None
-    wlan_office_ssid: str = ""
-
-    # IP data
-    public_ip_v4: str = ""
-    public_ip_v6: str = ""
-    dns_v4: str = ""
-    dns_v6: str = ""
-    gateway_ip_v4: str = ""
-
-    # Features
-    dualstack: bool | None = None
-    use_lte: bool | None = None
-    dsl_tunnel: bool | None = None
-    lte_tunnel: bool | None = None
-    hybrid_tunnel: bool | None = None
-
-    # Signal (5G/LTE)
-    ex5g_signal_5g: str = ""
-    ex5g_freq_5g: str = ""
-    ex5g_signal_lte: str = ""
-    ex5g_freq_lte: str = ""
-
-    # Connected devices
-    devices: list[WlanDevice] = field(default_factory=list)
-
-    # Telephony calls
-    calls: list[dict[str, Any]] = field(default_factory=list)
-
-    # Update information
-    update_available: bool = False
-    latest_version: str | None = None
-    update_info: dict[str, Any] = field(default_factory=dict)
-
-    # Traffic & Bandwidth (ToTR64 / CWMP)
-    bytes_received: int | None = None
-    bytes_sent: int | None = None
-    bandwidth_download: float | None = None
-    bandwidth_upload: float | None = None
-
-    # Raw data
-    raw: dict[str, Any] = field(default_factory=dict)
-
-    def get(self, key: str, default: Any = None) -> Any:
-        """Get a value from raw data."""
-        return self.raw.get(key, default)
-
-    def get_device(self, mac: str) -> WlanDevice | None:
-        """Get a device by its MAC address."""
-        mac_lower = mac.lower()
-        for device in self.devices:
-            if device.mac.lower() == mac_lower:
-                return device
-        return None
-
-
-class SpeedportAuthError(Exception):
-    """Authentication failed."""
-
-
-class SpeedportConnectionError(Exception):
-    """Cannot connect to router."""
-
-
 class SpeedportClient:
     """API client for Telekom Speedport routers.
 
-    Supports legacy (plain) and modern (encrypted) models.
+    Supports legacy (plain), modern (encrypted), and Sagemcom XMO models.
     """
 
     def __init__(
@@ -318,6 +167,7 @@ class SpeedportClient:
             self._host = host.rstrip("/")
 
         self._password = password
+        self._use_https = use_https
         self._session = session
         if (
             hasattr(self._session, "cookie_jar")
@@ -333,6 +183,8 @@ class SpeedportClient:
             f"https://{self._host}" if use_https else f"http://{self._host}"
         )
         self._logged_in = False
+        self._xmo_api_detected: bool | None = None
+        self._sagemcom_client: SagemcomXmoClient | None = None
         self._login_key: str | None = None  # Challenge key for modern models
         self._encrypted_mode: bool | None = None  # Detected on first request
         self._token: str | None = None  # httoken / _tn for legacy models
@@ -347,9 +199,58 @@ class SpeedportClient:
         self._prev_bytes_sent: int | None = None
         self._prev_bytes_time: float | None = None
 
+    async def _uses_sagemcom_xmo(self) -> bool:
+        """Detect the verified SHA512 XMO login used by Speedport Pro Plus."""
+        if self._xmo_api_detected is not None:
+            return self._xmo_api_detected
+
+        url = f"{self._base_url}/6.5/gui/js/gui-core.js"
+        try:
+            async with self._session.get(
+                url,
+                ssl=False,
+                timeout=aiohttp.ClientTimeout(total=10),
+            ) as response:
+                self._maybe_upgrade_https(response)
+                if response.status != 200:
+                    self._xmo_api_detected = False
+                    return False
+                source = await response.text(errors="replace")
+        except (TimeoutError, aiohttp.ClientError) as err:
+            raise SpeedportConnectionError(
+                f"Unable to inspect router API at {self._host}: {err}"
+            ) from err
+
+        sha512_enabled = re.search(r"GUI_ACTIVATE_SHA512ENCODE_OPT\s*:\s*1", source)
+        salt_match = re.search(r"""GUI_PASSWORD_SALT\s*:\s*["']([^"']*)["']""", source)
+        self._xmo_api_detected = (
+            "XMO_REMOTE_HOST" in source
+            and sha512_enabled is not None
+            and salt_match is not None
+            and salt_match.group(1) == ""
+        )
+        return self._xmo_api_detected
+
+    def _create_sagemcom_client(self) -> SagemcomXmoClient:
+        """Create a client for the router's native XMO API."""
+        return SagemcomXmoClient(
+            host=self._host,
+            password=self._password,
+            session=self._session,
+            use_https=self._use_https,
+        )
+
     async def logout(self) -> None:
         """Log out from the Speedport."""
         if not self._logged_in:
+            return
+        if self._sagemcom_client is not None:
+            try:
+                await self._sagemcom_client.logout()
+            except Exception as exc:
+                _LOGGER.debug("XMO logout failed: %s", exc)
+            finally:
+                self._logged_in = False
             return
         try:
             # Use unencrypted logout POST — the encrypted variant (auth=True) consistently
@@ -411,6 +312,25 @@ class SpeedportClient:
         """Return True if authenticated."""
         return self._logged_in
 
+    @property
+    def use_https(self) -> bool:
+        """Return True if HTTPS is enabled or detected via redirect."""
+        return self._use_https
+
+    def _maybe_upgrade_https(self, response: Any) -> None:
+        """Upgrade client base URL to HTTPS when the router redirects HTTP to HTTPS."""
+        if self._use_https:
+            return
+        resp_url = getattr(response, "url", None)
+        if resp_url is not None and getattr(resp_url, "scheme", None) == "https":
+            _LOGGER.debug(
+                "Speedport host %s redirected to HTTPS, upgrading base URL",
+                self._host,
+            )
+            self._use_https = True
+            self._base_url = f"https://{self._host}"
+            self._cached_httokens.clear()
+
     def _req_kwargs(self) -> dict[str, Any]:
         """Default request kwargs with browser-like headers."""
         return {
@@ -454,13 +374,14 @@ class SpeedportClient:
                 ssl=False,
                 timeout=aiohttp.ClientTimeout(total=5),
             ) as resp:
+                self._maybe_upgrade_https(resp)
                 raw = await resp.read()
                 text = raw.decode("latin-1", errors="replace")
                 if match := re.search(
                     r"(?:_httoken|httoken|_tn)\s*=\s*['\"]?(\d+)", text
                 ):
                     token = match.group(1)
-                    _LOGGER.debug("Found httoken from %s: %s", page_url, token)
+                    _LOGGER.debug("Found httoken from %s", page_url)
                     if not no_cache:
                         self._cached_httokens[page_url] = token
                     return token
@@ -499,6 +420,7 @@ class SpeedportClient:
                 headers=headers,
                 **{k: v for k, v in kwargs.items() if k != "headers"},
             ) as resp:
+                self._maybe_upgrade_https(resp)
                 text = await resp.text(errors="replace")
 
                 # Robust parsing: if it redirects to login, the token has expired.
@@ -550,7 +472,7 @@ class SpeedportClient:
                     )
 
                 return data
-        except aiohttp.ClientError as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             raise SpeedportConnectionError(f"GET {url} failed: {exc}") from exc
 
     async def _post_json(
@@ -581,7 +503,7 @@ class SpeedportClient:
         elif hasattr(self, "_token") and self._token and not self._encrypted_mode:
             data = {**data, "_tn": self._token}
 
-        body_str = "&".join(f"{k}={v}" for k, v in data.items())
+        body_str = urlencode(data)
         key = (
             self._login_key if (auth and self._encrypted_mode) else None
         ) or DEFAULT_KEY
@@ -605,6 +527,7 @@ class SpeedportClient:
                 headers=headers,
                 **{k: v for k, v in kwargs.items() if k != "headers"},
             ) as resp:
+                self._maybe_upgrade_https(resp)
                 text = await resp.text(errors="replace")
 
                 # Detect session expiry in POST responses (router redirects to login)
@@ -621,7 +544,7 @@ class SpeedportClient:
                     return {}
 
                 return _parse_response(text, key=key, fallback_key=fallback_key)
-        except aiohttp.ClientError as exc:
+        except (aiohttp.ClientError, TimeoutError) as exc:
             raise SpeedportConnectionError(f"POST {url} failed: {exc}") from exc
 
     async def set_wifi(self, on: bool) -> bool:
@@ -633,6 +556,10 @@ class SpeedportClient:
 
     async def set_wifi_guest(self, on: bool) -> bool:
         """Turn Guest WiFi on or off."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "Guest Wi-Fi control is not available for the Speedport XMO API"
+            )
         await self._ensure_auth()
         referer = "html/content/network/wlan_guest.html"
         data = {"wlan_guest_active": "1" if on else "0"}
@@ -648,6 +575,10 @@ class SpeedportClient:
 
     async def set_wifi_office(self, on: bool) -> bool:
         """Turn Office WiFi on or off."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "Office Wi-Fi control is not available for the Speedport XMO API"
+            )
         await self._ensure_auth()
         referer = "html/content/network/wlan_office.html"
         data = {"wlan_office_active": "1" if on else "0"}
@@ -665,6 +596,10 @@ class SpeedportClient:
         self, data: dict[str, str], referer: str = "html/content/overview/index.html"
     ) -> bool:
         """Set a module state via Modules.json."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "Wi-Fi control is not available for the Speedport XMO API"
+            )
         await self._ensure_auth()
         result = await self._post_json(
             "data/Modules.json", data, referer=referer, auth=True
@@ -681,22 +616,99 @@ class SpeedportClient:
             )
         return bool(result) or result.get("status") == "ok"
 
+    @staticmethod
+    def _extract_login_locked_seconds(result: dict[str, Any]) -> int | None:
+        """Extract remaining login lockout seconds from router response, if any."""
+        raw_lock = result.get("login_locked")
+        if raw_lock in (None, "", 0, "0", False):
+            return None
+        try:
+            lock_secs = int(str(raw_lock).strip())
+        except (ValueError, TypeError):
+            return None
+        return lock_secs if lock_secs > 0 else None
+
+    @classmethod
+    def _is_login_locked_or_error(cls, result: dict[str, Any]) -> bool:
+        """Return True if login response explicitly reports lockout or auth error."""
+        if cls._extract_login_locked_seconds(result) is not None:
+            return True
+        login_state = str(result.get("login", "")).lower()
+        return login_state in ("failed", "wrong", "error") or bool(
+            result.get("login_error")
+        )
+
     async def _get_challenge(self) -> str | None:
-        """Get login challenge (Modern)."""
-        data = {"getChallenge": "1"}
-        # referer="" to avoid producing a double-slash URL (http://router-ip//)
-        result = await self._post_json("data/Login.json", data, referer="", auth=False)
-        return result.get("challenge")
+        """Get login challenge (Modern), trying AES-CCM encrypted request first."""
+        login_page = f"{self._base_url}/html/login/index.html"
+        root_page = f"{self._base_url}/"
+        referer_url = login_page
+        token = await self._get_httoken(login_page, no_cache=True)
+        if not token:
+            token = await self._get_httoken(root_page, no_cache=True)
+            if token:
+                referer_url = root_page
+
+        payload: dict[str, str] = {"getChallenge": "1"}
+        if token:
+            payload["httoken"] = token
+
+        kwargs = self._req_kwargs()
+        headers = dict(kwargs.get("headers", {}))
+        headers["X-Requested-With"] = "XMLHttpRequest"
+        headers["Referer"] = referer_url
+        headers["Content-Type"] = "application/x-www-form-urlencoded"
+        encrypted_body = _encode(urlencode(payload), DEFAULT_KEY)
+
+        try:
+            async with self._session.post(
+                f"{self._base_url}/data/Login.json",
+                data=encrypted_body,
+                headers=headers,
+                **{k: v for k, v in kwargs.items() if k != "headers"},
+            ) as resp:
+                self._maybe_upgrade_https(resp)
+                text = await resp.text(errors="replace")
+                parsed = _parse_response(text, key=DEFAULT_KEY)
+                if challenge := parsed.get("challenge"):
+                    self._encrypted_mode = True
+                    return str(challenge)
+        except aiohttp.ClientError as exc:
+            raise SpeedportConnectionError(
+                f"POST {self._base_url}/data/Login.json failed: {exc}"
+            ) from exc
+        except Exception as exc:
+            _LOGGER.debug("Encrypted getChallenge attempt failed: %s", exc)
+
+        # Fallback to plain challenge request for older firmware / unencrypted models
+        plain_data = {"getChallenge": "1"}
+        result = await self._post_json(
+            "data/Login.json", plain_data, referer="", auth=False
+        )
+        challenge_val = result.get("challenge")
+        return str(challenge_val) if challenge_val else None
 
     async def login(self) -> None:
-        """Authenticate with the router (supports Legacy MD5 and Modern SHA256)."""
+        """Authenticate using the protocol exposed by the router firmware."""
         self._logged_in = False
         self._login_key = None
 
+        if await self._uses_sagemcom_xmo():
+            if self._sagemcom_client is None:
+                self._sagemcom_client = self._create_sagemcom_client()
+            await self._sagemcom_client.login()
+            self._logged_in = True
+            _LOGGER.info(
+                "Successfully logged in to Speedport XMO API at %s", self._host
+            )
+            return
+
         # First, try to get a challenge (Modern detection)
         try:
-            challenge = await self._get_challenge()
-            if challenge:
+            for lock_attempt in range(2):
+                challenge = await self._get_challenge()
+                if not challenge:
+                    break
                 self._encrypted_mode = True
                 self._login_key = challenge
                 # Compute SHA256 hash: challenge:password
@@ -704,8 +716,31 @@ class SpeedportClient:
                 password_hash = sha256(auth_str).hexdigest()
                 data = {"showpw": "0", "password": password_hash}
                 result = await self._post_json(
-                    "data/Login.json", data, referer="", auth=False
+                    "data/Login.json",
+                    data,
+                    referer="html/login/index.html",
+                    auth=False,
                 )
+                if result.get(
+                    "login"
+                ) != "success" and not self._is_login_locked_or_error(result):
+                    result = await self._post_json(
+                        "data/Login.json", data, referer="", auth=False
+                    )
+
+                lock_seconds = self._extract_login_locked_seconds(result)
+                if lock_seconds is not None and lock_seconds > 0:
+                    if lock_attempt == 0 and lock_seconds <= 15:
+                        _LOGGER.debug(
+                            "Speedport login temporarily locked for %ss; waiting to retry",
+                            lock_seconds,
+                        )
+                        await asyncio.sleep(lock_seconds + 1)
+                        continue
+                    raise SpeedportAuthError(
+                        f"Speedport login is locked for {lock_seconds} seconds"
+                    )
+
                 if result.get("login") == "success":
                     self._logged_in = True
                     _LOGGER.info(
@@ -720,8 +755,12 @@ class SpeedportClient:
                             force_refresh=True,
                         )
                     return
-        except SpeedportConnectionError:
-            # Re-raise connection error immediately to fail fast when host is unreachable
+
+                if self._is_login_locked_or_error(result):
+                    raise SpeedportAuthError("Invalid router password")
+                break
+        except (SpeedportConnectionError, SpeedportAuthError):
+            # Re-raise connection/auth errors immediately without falling back to MD5
             raise
         except Exception as exc:
             _LOGGER.debug(
@@ -794,6 +833,11 @@ class SpeedportClient:
 
     async def get_all_data(self) -> SpeedportData:
         """Fetch all available data from the router."""
+        if await self._uses_sagemcom_xmo():
+            if not self._logged_in or self._sagemcom_client is None:
+                await self.login()
+            return await self._get_sagemcom_data()
+
         raw: dict[str, Any] = {}
 
         # 1. ToTR64 / CWMP Traffic & Bandwidth stats (Port 5438)
@@ -872,6 +916,8 @@ class SpeedportClient:
                 for k, v in overview.items():
                     if k not in raw or not raw[k]:
                         raw[k] = v
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                raise
             except Exception as exc:
                 _LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
 
@@ -933,6 +979,8 @@ class SpeedportClient:
                     result = await self._get_json(path, referer=referer, auth=auth)
                     if result:
                         raw.update(result)
+                except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                    raise
                 except Exception as exc:
                     _LOGGER.debug("Failed to fetch %s: %s", path, exc)
 
@@ -967,6 +1015,8 @@ class SpeedportClient:
             for k, v in heartbeat.items():
                 if k not in raw or not raw[k]:
                     raw[k] = v
+        except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+            raise
         except Exception as exc:
             _LOGGER.debug("Login.json heartbeat failed: %s", exc)
 
@@ -1012,8 +1062,13 @@ class SpeedportClient:
                         )
                     ):
                         break
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                raise
             except Exception as exc:
                 _LOGGER.debug("Failed to fetch %s: %s", device_path, exc)
+
+        if not raw and not devices_raw:
+            raise SpeedportConnectionError("No data returned from Speedport router")
 
         return self._build_data(raw, devices_raw, totr64_stats=totr64_stats)
 
@@ -1194,7 +1249,7 @@ class SpeedportClient:
                 if val is None:
                     return default
                 return int(val)
-            except ValueError, TypeError:
+            except (ValueError, TypeError):
                 return default
 
         def _bool(val: Any) -> bool | None:
@@ -1472,8 +1527,33 @@ class SpeedportClient:
             or any(result.get(k) == v for k, v in success_keys.items())
         )
 
+    async def _get_sagemcom_data(self) -> SpeedportData:
+        """Fetch the fields displayed by the Pro Plus status page via XMO."""
+        if self._sagemcom_client is None:
+            raise SpeedportConnectionError("The XMO client is not initialized")
+
+        try:
+            values = await self._sagemcom_client.get_values_by_xpaths(
+                XMO_STATUS_PATHS,
+                ignore_unknown_paths=True,
+            )
+            host_data = await self._sagemcom_client.get_values_by_xpaths(
+                {"hosts": "Device/Hosts/Hosts"},
+                options={"capability-flags": {"interface": True}},
+                ignore_unknown_paths=True,
+            )
+        except SpeedportAuthError:
+            self._logged_in = False
+            raise
+
+        return build_sagemcom_data(values, host_data)
+
     async def reconnect(self) -> bool:
         """Reconnect the internet connection."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "Internet reconnect is not available for the Speedport XMO API"
+            )
         return await self._post_with_retry(
             "data/Connect.json",
             {"req_connect": "reconnect"},
@@ -1483,6 +1563,10 @@ class SpeedportClient:
 
     async def reboot(self) -> bool:
         """Reboot the router."""
+        if self._sagemcom_client is not None:
+            if not self._logged_in:
+                await self.login()
+            return bool(await self._sagemcom_client.reboot())
         return await self._post_with_retry(
             "data/Reboot.json",
             {"reboot_device": "true"},
@@ -1492,6 +1576,10 @@ class SpeedportClient:
 
     async def wps_on(self) -> bool:
         """Activate WPS."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "WPS control is not available for the Speedport XMO API"
+            )
         return await self._post_with_retry(
             "data/WLANAccess.json",
             {"wlan_add": "on", "wps_key": "connect"},
@@ -1501,6 +1589,8 @@ class SpeedportClient:
 
     async def get_update_info(self, check: bool = False) -> dict[str, Any]:
         """Get firmware update information."""
+        if self._sagemcom_client is not None:
+            return {}
         await self._ensure_auth()
         if check:
             with suppress(Exception):
@@ -1516,6 +1606,10 @@ class SpeedportClient:
 
     async def install_update(self) -> bool:
         """Trigger firmware update installation."""
+        if self._sagemcom_client is not None:
+            raise SpeedportConnectionError(
+                "Firmware updates are not available through the Speedport XMO API"
+            )
         await self._ensure_auth()
         result = await self._post_json(
             "data/Update.json",

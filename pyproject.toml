@@ -1,6 +1,6 @@
 [project]
 name = "ha-speedport"
-version = "1.1.9-dev0"
+version = "1.2.0"
 description = "Telekom Speedport integration for Home Assistant"
 readme = "README.md"
 requires-python = "==3.15.2"
@@ -8,7 +8,7 @@ dependencies = [
     "aiohttp",
     "voluptuous",
     "yarl",
-    "pycryptodome==4.4.0",
+    "pycryptodome==4.7.0",
     "segno==1.6.6",
 ]
 
