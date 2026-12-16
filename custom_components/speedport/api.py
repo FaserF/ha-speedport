@@ -624,7 +624,7 @@ class SpeedportClient:
             return None
         try:
             lock_secs = int(str(raw_lock).strip())
-        except (ValueError, TypeError):
+        except ValueError, TypeError:
             return None
         return lock_secs if lock_secs > 0 else None
 
@@ -759,7 +759,7 @@ class SpeedportClient:
                 if self._is_login_locked_or_error(result):
                     raise SpeedportAuthError("Invalid router password")
                 break
-        except (SpeedportConnectionError, SpeedportAuthError):
+        except SpeedportConnectionError, SpeedportAuthError:
             # Re-raise connection/auth errors immediately without falling back to MD5
             raise
         except Exception as exc:
@@ -916,7 +916,7 @@ class SpeedportClient:
                 for k, v in overview.items():
                     if k not in raw or not raw[k]:
                         raw[k] = v
-            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+            except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
                 raise
             except Exception as exc:
                 _LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
@@ -979,7 +979,7 @@ class SpeedportClient:
                     result = await self._get_json(path, referer=referer, auth=auth)
                     if result:
                         raw.update(result)
-                except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+                except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
                     raise
                 except Exception as exc:
                     _LOGGER.debug("Failed to fetch %s: %s", path, exc)
@@ -1015,7 +1015,7 @@ class SpeedportClient:
             for k, v in heartbeat.items():
                 if k not in raw or not raw[k]:
                     raw[k] = v
-        except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+        except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
             raise
         except Exception as exc:
             _LOGGER.debug("Login.json heartbeat failed: %s", exc)
@@ -1062,7 +1062,7 @@ class SpeedportClient:
                         )
                     ):
                         break
-            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
+            except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
                 raise
             except Exception as exc:
                 _LOGGER.debug("Failed to fetch %s: %s", device_path, exc)
@@ -1249,7 +1249,7 @@ class SpeedportClient:
                 if val is None:
                     return default
                 return int(val)
-            except (ValueError, TypeError):
+            except ValueError, TypeError:
                 return default
 
         def _bool(val: Any) -> bool | None:
