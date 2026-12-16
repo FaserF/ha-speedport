@@ -15,6 +15,7 @@ from homeassistant.helpers import aiohttp_client
 from yarl import URL
 
 from .api import SpeedportAuthError, SpeedportClient, SpeedportConnectionError
+from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
 from .const import (
     CONF_ENABLE_DEVICE_TRACKER,
     CONF_LOGOUT_AFTER_FETCH,
@@ -44,7 +45,7 @@ OPTIONS_SCHEMA = vol.Schema(
 )
 
 
-class SpeedportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
+class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     """Handle the config flow for Speedport."""
 
     VERSION = 1
@@ -89,7 +90,7 @@ class SpeedportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ig
                 device_name = data.device_name or "Speedport"
                 await self.async_set_unique_id(host)
                 self._abort_if_unique_id_configured()
-                return self.async_create_entry(
+                return await self.async_finish_with_privacy(
                     title=device_name,
                     data={
                         CONF_HOST: host,
@@ -223,7 +224,7 @@ class SpeedportConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ig
         return SpeedportOptionsFlow(config_entry)
 
 
-class SpeedportOptionsFlow(config_entries.OptionsFlow):
+class SpeedportOptionsFlow(BaseOptionsFlow):
     """Handle Speedport options."""
 
     def __init__(self, config_entry: config_entries.ConfigEntry) -> None:
