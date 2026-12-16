@@ -3,7 +3,7 @@ name = "ha-speedport"
 version = "1.2.0"
 description = "Telekom Speedport integration for Home Assistant"
 readme = "README.md"
-requires-python = "==3.15.2"
+requires-python = "==3.15.3"
 dependencies = [
     "aiohttp",
     "voluptuous",
