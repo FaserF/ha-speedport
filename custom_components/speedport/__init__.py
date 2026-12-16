@@ -233,7 +233,7 @@ def _register_services(hass: HomeAssistant) -> None:
         _handle_wps_on,
         schema=vol.Schema({vol.Optional("entry_id"): cv.string}),
     )
-    hass.services.async_register_admin_service(
+    hass.services.async_register(
         DOMAIN,
         SERVICE_GET_RAW_DATA,
         _handle_get_raw_data,
