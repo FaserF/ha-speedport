@@ -43,6 +43,9 @@
       "already_configured": "This Speedport router is already configured",
       "reconfigure_successful": "Reconfiguration successful",
       "reauth_successful": "Re-authentication successful"
+    },
+    "progress": {
+      "connecting": "Connecting and validating configuration..."
     }
   },
   "options": {
