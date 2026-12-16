@@ -24,12 +24,20 @@
         "data": {
           "password": "Router password"
         }
+      },
+      "privacy": {
+        "title": "Data Processing & Privacy",
+        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}",
+        "data": {
+          "privacy_accepted": "I understand and accept this data processing"
+        }
       }
     },
     "error": {
       "cannot_connect": "Unable to connect to Speedport router",
       "invalid_auth": "Incorrect password",
-      "unknown": "An unexpected error occurred"
+      "unknown": "An unexpected error occurred",
+      "privacy_required": "Please confirm the data processing notice to continue."
     },
     "abort": {
       "already_configured": "This Speedport router is already configured",
@@ -49,56 +57,133 @@
       }
     }
   },
-
   "entity": {
     "sensor": {
-      "router_state": {"name": "Router State"},
-      "online_status": {"name": "Online Status"},
-      "public_ip_v4": {"name": "Public IPv4"},
-      "public_ip_v6": {"name": "Public IPv6"},
-      "dsl_downstream": {"name": "DSL Downstream Speed"},
-      "dsl_upstream": {"name": "DSL Upstream Speed"},
-      "inet_download": {"name": "Internet Download"},
-      "inet_upload": {"name": "Internet Upload"},
-      "wlan_ssid": {"name": "WLAN SSID (2.4 GHz)"},
-      "wlan_5ghz_ssid": {"name": "WLAN SSID (5 GHz)"},
-      "dns_v4": {"name": "DNS Server (IPv4)"},
-      "connected_devices_count": {"name": "Connected Devices"},
-      "dsl_link_status": {"name": "DSL Link Status"},
-      "inet_uptime": {"name": "Internet Uptime"},
-      "dsl_pop": {"name": "DSL Access Point (PoP)"},
-      "ex5g_signal_5g": {"name": "5G Signal Strength"},
-      "ex5g_freq_5g": {"name": "5G Frequency"},
-      "ex5g_signal_lte": {"name": "LTE Signal Strength"},
-      "ex5g_freq_lte": {"name": "LTE Frequency"},
-      "calls": {"name": "Call List"},
-      "bytes_received": {"name": "Total Data Received"},
-      "bytes_sent": {"name": "Total Data Sent"},
-      "bandwidth_download": {"name": "Download Bandwidth"},
-      "bandwidth_upload": {"name": "Upload Bandwidth"}
+      "router_state": {
+        "name": "Router State"
+      },
+      "online_status": {
+        "name": "Online Status"
+      },
+      "public_ip_v4": {
+        "name": "Public IPv4"
+      },
+      "public_ip_v6": {
+        "name": "Public IPv6"
+      },
+      "dsl_downstream": {
+        "name": "DSL Downstream Speed"
+      },
+      "dsl_upstream": {
+        "name": "DSL Upstream Speed"
+      },
+      "inet_download": {
+        "name": "Internet Download"
+      },
+      "inet_upload": {
+        "name": "Internet Upload"
+      },
+      "wlan_ssid": {
+        "name": "WLAN SSID (2.4 GHz)"
+      },
+      "wlan_5ghz_ssid": {
+        "name": "WLAN SSID (5 GHz)"
+      },
+      "dns_v4": {
+        "name": "DNS Server (IPv4)"
+      },
+      "connected_devices_count": {
+        "name": "Connected Devices"
+      },
+      "dsl_link_status": {
+        "name": "DSL Link Status"
+      },
+      "inet_uptime": {
+        "name": "Internet Uptime"
+      },
+      "dsl_pop": {
+        "name": "DSL Access Point (PoP)"
+      },
+      "ex5g_signal_5g": {
+        "name": "5G Signal Strength"
+      },
+      "ex5g_freq_5g": {
+        "name": "5G Frequency"
+      },
+      "ex5g_signal_lte": {
+        "name": "LTE Signal Strength"
+      },
+      "ex5g_freq_lte": {
+        "name": "LTE Frequency"
+      },
+      "calls": {
+        "name": "Call List"
+      },
+      "bytes_received": {
+        "name": "Total Data Received"
+      },
+      "bytes_sent": {
+        "name": "Total Data Sent"
+      },
+      "bandwidth_download": {
+        "name": "Download Bandwidth"
+      },
+      "bandwidth_upload": {
+        "name": "Upload Bandwidth"
+      }
     },
     "binary_sensor": {
-      "online": {"name": "Internet Connection"},
-      "dsl_link": {"name": "DSL Link"},
-      "use_wlan": {"name": "WiFi Active"},
-      "dualstack": {"name": "Dual Stack (IPv4+IPv6)"},
-      "dsl_tunnel": {"name": "DSL Tunnel"},
-      "lte_tunnel": {"name": "LTE Tunnel"},
-      "hybrid_tunnel": {"name": "Hybrid Tunnel"}
+      "online": {
+        "name": "Internet Connection"
+      },
+      "dsl_link": {
+        "name": "DSL Link"
+      },
+      "use_wlan": {
+        "name": "WiFi Active"
+      },
+      "dualstack": {
+        "name": "Dual Stack (IPv4+IPv6)"
+      },
+      "dsl_tunnel": {
+        "name": "DSL Tunnel"
+      },
+      "lte_tunnel": {
+        "name": "LTE Tunnel"
+      },
+      "hybrid_tunnel": {
+        "name": "Hybrid Tunnel"
+      }
     },
     "switch": {
-      "wifi": {"name": "WiFi"},
-      "wifi_guest": {"name": "Guest WiFi"},
-      "wifi_office": {"name": "Office WiFi"}
+      "wifi": {
+        "name": "WiFi"
+      },
+      "wifi_guest": {
+        "name": "Guest WiFi"
+      },
+      "wifi_office": {
+        "name": "Office WiFi"
+      }
     },
     "button": {
-      "refresh": {"name": "Refresh Router Details"},
-      "reboot": {"name": "Reboot Router"},
-      "reconnect": {"name": "Reconnect Internet"},
-      "wps_on": {"name": "Enable WPS"}
+      "refresh": {
+        "name": "Refresh Router Details"
+      },
+      "reboot": {
+        "name": "Reboot Router"
+      },
+      "reconnect": {
+        "name": "Reconnect Internet"
+      },
+      "wps_on": {
+        "name": "Enable WPS"
+      }
     },
     "update": {
-      "firmware": {"name": "Firmware Update"}
+      "firmware": {
+        "name": "Firmware Update"
+      }
     }
   }
 }
