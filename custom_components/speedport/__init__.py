@@ -20,6 +20,7 @@ from homeassistant.core import (
 )
 from homeassistant.helpers import aiohttp_client
 from homeassistant.helpers import config_validation as cv
+from homeassistant.helpers.service import async_register_admin_service
 
 from .api import SpeedportAuthError, SpeedportClient, SpeedportConnectionError
 from .const import (
@@ -233,7 +234,8 @@ def _register_services(hass: HomeAssistant) -> None:
         _handle_wps_on,
         schema=vol.Schema({vol.Optional("entry_id"): cv.string}),
     )
-    hass.services.async_register_admin_service(
+    async_register_admin_service(
+        hass,
         DOMAIN,
         SERVICE_GET_RAW_DATA,
         _handle_get_raw_data,
