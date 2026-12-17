@@ -712,15 +712,25 @@ class SpeedportClient:
                 self._encrypted_mode = True
                 self._login_key = challenge
                 # Compute SHA256 hash: challenge:password
-                auth_str = f"{challenge}:{self._password}".encode()
-                password_hash = sha256(auth_str).hexdigest()
-                data = {"showpw": "0", "password": password_hash}
-                result = await self._post_json(
-                    "data/Login.json",
-                    data,
-                    referer="html/login/index.html",
-                    auth=False,
-                )
+                # Some firmwares hash the password as latin-1, so fall back to
+                # that encoding when the UTF-8 hash is rejected.
+                result: dict[str, Any] = {}
+                data: dict[str, str] = {}
+                for pw_encoding in ("utf-8", "latin-1"):
+                    try:
+                        auth_str = f"{challenge}:{self._password}".encode(pw_encoding)
+                    except UnicodeEncodeError:
+                        continue
+                    password_hash = sha256(auth_str).hexdigest()
+                    data = {"showpw": "0", "password": password_hash}
+                    result = await self._post_json(
+                        "data/Login.json",
+                        data,
+                        referer="html/login/index.html",
+                        auth=False,
+                    )
+                    if result.get("login") == "success" or self._password.isascii():
+                        break
                 if result.get(
                     "login"
                 ) != "success" and not self._is_login_locked_or_error(result):
