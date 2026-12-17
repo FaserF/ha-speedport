@@ -10,6 +10,5 @@ aiohttp
 voluptuous
 yarl
 aioresponses
-homeassistant
 pycryptodome
 segno
