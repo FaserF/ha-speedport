@@ -11,7 +11,9 @@
     "network"
   ],
   "dependencies": [
-    "network"
+    "http",
+    "network",
+    "panel_custom"
   ],
   "dhcp": [
     {
