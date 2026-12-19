@@ -1,0 +1,44 @@
+type: ha-integration
+ha_integration:
+  domain: speedport
+  categories:
+  - computers_network.routers_network
+  - presence_location.network_presence
+  min_ha_version: 2026.3.0
+profile: full
+openhands:
+  enabled: true
+  auto_triage: true
+  interactive_commands: true
+code_review:
+  enabled: true
+releases:
+  enabled: true
+permissions:
+  allow_collaborators: true
+  public_actions:
+  - review
+  - help
+  restricted_actions:
+  - resolve
+  - autofix
+  - pause
+deprecated: false
+pages:
+  enabled: true
+sponsors:
+  enabled: true
+  github: FaserF
+  paypal: FaserF
+readme:
+  managed: true
+  owner: FaserF
+  repo_name: ha-speedport
+  title: Telekom Speedport
+  tagline: Home Assistant integration for Telekom Speedport Modem/Router
+  docs_url: https://faserf.github.io/ha-speedport/
+  banner:
+    mode: capsule
+  quick_links: true
+  show_support: true
+  show_agent_commands: true
