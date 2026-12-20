@@ -48,20 +48,6 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 
 ---
 
-## ❤️ Support This Project
-
-> I maintain this integration in my **free time alongside my regular job** — bug hunting, new features, and testing on real hardware. Test devices cost money, and every donation helps me stay independent and free up more time for open-source work.
->
-> Donations are completely voluntary — but the more support I receive, the less I depend on other income sources and the more time I can realistically invest into these GitHub projects. 💪
-
-<div align="center">
-
-[![GitHub Sponsors](https://img.shields.io/badge/Sponsor%20on-GitHub-%23EA4AAA?style=for-the-badge&logo=github-sponsors&logoColor=white)](https://github.com/sponsors/FaserF)&nbsp;&nbsp;
-
-</div>
-
----
-
 ## 🔌 Recommended Hardware & Ecosystem Links
 
 | Device / Service | Integration Use Case | Link |
@@ -70,17 +56,6 @@ A high-performance, modern Home Assistant integration for Telekom Speedport rout
 | **Home Assistant Green / Yellow Zentrale** | Dedizierter, stromsparender 24/7 Smart-Home-Host | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-hardware) |
 
 ---
-
-## 🧭 Quick Links
-
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [✨ Features](#-features) | [📦 Installation](#-installation) | [⚙️ Configuration](#-configuration) | [🛠️ Options](#-options) |
-| [🧱 Entities](#-entities) | [📶 Supported Models](#-supported-models) | [🧑‍💻 Development](#-development) | [📄 License](#-license) |
-
-### Why use this integration?
-
-Most Telekom Speedport routers are closed systems with limited external access. This integration uses the native web interface APIs (JSON-based) to provide real-time monitoring and control without needing any special firmware or hacks. It is designed to be stable, lightweight, and fully compatible with modern Home Assistant standards.
 
 ## 📶 Supported Models
 
@@ -121,24 +96,6 @@ Most Telekom Speedport routers are closed systems with limited external access. 
   - **Firmware & Model**: Accurate display of your router's hardware model and current firmware version.
 
 <!-- ha-marketplace:exclude-start -->
-## 📦 Installation
-
-### Home Assistant Marketplace (fka HACS) (Recommended)
-
-
-1. Open Home Assistant Marketplace (fka HACS) in Home Assistant.
-2. Click on the three dots in the top right corner and select **Custom repositories**.
-3. Add `https://github.com/FaserF/ha-speedport` with category **Integration**.
-4. Search for "Speedport".
-5. Install and restart Home Assistant.
-
-### Manual Installation
-
-1. Download the latest release from the [Releases page](https://github.com/FaserF/ha-speedport/releases).
-2. Extract the `custom_components/speedport` folder into your Home Assistant's `custom_components` directory.
-3. Restart Home Assistant.
-<!-- ha-marketplace:exclude-end -->
-
 ## ⚙️ Configuration
 
 1. Navigate to **Settings > Devices & Services** in Home Assistant.
@@ -202,8 +159,6 @@ source venv/bin/activate
 pip install -r requirements_test.txt
 ```
 
-## 📄 License
-
 ## Credits & Acknowledgements
 
 - **[stevenrudolphcom/telekom-devices](https://github.com/stevenrudolphcom/telekom-devices)** ([@stevenrudolphcom](https://github.com/stevenrudolphcom)): Contributed the Speedport Pro Plus Sagemcom XMO/SHA-512 integration, `Refresh Router Details` button entity, additional diagnostics redactions, and the optional Lovelace Router Flyout Card.
@@ -239,7 +194,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 </div>
 
-More sponsorship options: [https://fabiseitz.de/sponsor.html](https://fabiseitz.de/sponsor.html)
+More sponsorship options: [https://github.com/sponsors/FaserF](https://github.com/sponsors/FaserF)
 <!-- readme:support-end -->
 
 <!-- readme:footer-start -->
