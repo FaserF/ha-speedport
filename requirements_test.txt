@@ -1,15 +1,9 @@
+faserf-ha-templates[test] @ https://github.com/FaserF/repo-template/releases/download/v6.0.1/faserf_ha_templates-6.0.1-py3-none-any.whl
 PyYAML==6.0.5
-ruff==0.17.8
-mypy==2.5.0
-pytest==9.2.0
-pytest-asyncio==1.5.0
-pytest-cov==7.1.0
 respx==0.23.1
-syrupy==7.0.4
 aiohttp
 voluptuous
 yarl
 aioresponses
 pycryptodome
 segno
-faserf-ha-templates@https://github.com/FaserF/repo-template/releases/download/v2.4.0/faserf_ha_templates-2.4.0-py3-none-any.whl

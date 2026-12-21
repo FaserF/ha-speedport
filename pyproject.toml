@@ -13,6 +13,7 @@ dependencies = [
 ]
 
 [tool.ruff]
+extend = ".github/faserf/ruff.toml"
 line-length = 88
 target-version = "py314"
 
@@ -34,6 +35,7 @@ disallow_untyped_decorators = false
 warn_return_any = false
 
 [tool.pytest.ini_options]
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 pythonpath = ["."]
