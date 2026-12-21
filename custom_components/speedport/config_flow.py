@@ -15,7 +15,15 @@ from homeassistant.helpers import aiohttp_client
 from yarl import URL
 
 from .api import SpeedportAuthError, SpeedportClient, SpeedportConnectionError
-from .config_flow_base import BaseConfigFlow, BaseOptionsFlow
+from .config_flow_base import (
+    BaseConfigFlow,
+    BaseOptionsFlow,
+    async_get_lan_gateways,
+    build_boolean_selector,
+    build_number_selector,
+    build_password_selector,
+    probe_candidate_hosts,
+)
 from .const import (
     CONF_ENABLE_DEVICE_TRACKER,
     CONF_LOGOUT_AFTER_FETCH,
@@ -32,7 +40,7 @@ _LOGGER = logging.getLogger(__name__)
 STEP_USER_DATA_SCHEMA = vol.Schema(
     {
         vol.Required(CONF_HOST, default=DEFAULT_HOST): str,
-        vol.Required(CONF_PASSWORD): str,
+        vol.Required(CONF_PASSWORD): build_password_selector(),
     }
 )
 
@@ -99,10 +107,51 @@ class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-a
                     },
                 )
 
-        return self.async_show_form(
-            step_id="user",
-            data_schema=STEP_USER_DATA_SCHEMA,
-            errors=errors,
+        suggested_host = DEFAULT_HOST
+        if user_input is None:
+            gateways = await async_get_lan_gateways(self.hass)
+            candidates = ["speedport.ip", "192.168.2.1", *gateways]
+            found = await probe_candidate_hosts(candidates, 80, timeout=0.5)
+            if found:
+                suggested_host = found
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST, default=suggested_host): str,
+                vol.Required(CONF_PASSWORD): build_password_selector(),
+            }
+        )
+        return self.async_show_start_screen(schema, errors=errors)
+
+    async def async_step_dhcp(self, discovery_info: Any) -> config_entries.ConfigFlowResult:
+        """Handle DHCP discovery for Telekom Speedport routers."""
+        ip = str(getattr(discovery_info, "ip", "") or DEFAULT_HOST).strip()
+        await self.async_set_unique_id(ip)
+        self._abort_if_unique_id_configured()
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST, default=ip): str,
+                vol.Required(CONF_PASSWORD): build_password_selector(),
+            }
+        )
+        return self.async_show_start_screen(
+            schema, discovery_status=f"Speedport detected at {ip}"
+        )
+
+    async def async_step_ssdp(self, discovery_info: Any) -> config_entries.ConfigFlowResult:
+        """Handle SSDP discovery for Telekom Speedport routers."""
+        url_str = str(getattr(discovery_info, "ssdp_location", "") or "")
+        host = URL(url_str).host if url_str.startswith(("http://", "https://")) else DEFAULT_HOST
+        host = host or DEFAULT_HOST
+        await self.async_set_unique_id(host)
+        self._abort_if_unique_id_configured()
+        schema = vol.Schema(
+            {
+                vol.Required(CONF_HOST, default=host): str,
+                vol.Required(CONF_PASSWORD): build_password_selector(),
+            }
+        )
+        return self.async_show_start_screen(
+            schema, discovery_status=f"Speedport detected at {host}"
         )
 
     async def async_step_reconfigure(
@@ -157,7 +206,7 @@ class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-a
             data_schema=vol.Schema(
                 {
                     vol.Required(CONF_HOST, default=current_host): str,
-                    vol.Required(CONF_PASSWORD): str,
+                    vol.Required(CONF_PASSWORD): build_password_selector(),
                 }
             ),
             errors=errors,
@@ -207,7 +256,7 @@ class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-a
             step_id="reauth_confirm",
             data_schema=vol.Schema(
                 {
-                    vol.Required(CONF_PASSWORD): str,
+                    vol.Required(CONF_PASSWORD): build_password_selector(),
                 }
             ),
             description_placeholders={
@@ -252,16 +301,16 @@ class SpeedportOptionsFlow(BaseOptionsFlow):
             data_schema=vol.Schema(
                 {
                     vol.Optional(
-                        CONF_UPDATE_INTERVAL, default=current_interval
-                    ): vol.All(vol.Coerce(int), vol.Range(min=10, max=3600)),
+                        CONF_UPDATE_INTERVAL, default=int(current_interval)
+                    ): build_number_selector(10, 3600, step=10, unit="s"),
                     vol.Optional(
                         CONF_ENABLE_DEVICE_TRACKER,
-                        default=current_enable_device_tracker,
-                    ): bool,
+                        default=bool(current_enable_device_tracker),
+                    ): build_boolean_selector(),
                     vol.Optional(
                         CONF_LOGOUT_AFTER_FETCH,
-                        default=current_logout_after_fetch,
-                    ): bool,
+                        default=bool(current_logout_after_fetch),
+                    ): build_boolean_selector(),
                 }
             ),
         )

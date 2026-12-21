@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Telekom Speedport",
-        "description": "Konfiguriere deinen Telekom Speedport Router",
+        "description": "{start_banner}\n\nKonfiguriere deinen Telekom Speedport Router",
         "data": {
           "host": "Host oder IP-Adresse",
           "password": "Router-Passwort",
@@ -27,7 +27,7 @@
       },
       "privacy": {
         "title": "Datenverarbeitung & Datenschutz",
-        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
+        "description": "**{integration_name}** — Transparenz-Übersicht:\n\n- **Verarbeitete Daten:** {data_scope}\n- **Externe APIs / Datenquellen:** {external_apis}\n- **Ziel:** {destination}\n- **Aktualisierung:** {frequency}\n- **Lokale Speicherung:** {storage}",
         "data": {
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie"
         }
@@ -37,15 +37,25 @@
       "cannot_connect": "Verbindung zum Speedport Router nicht möglich",
       "invalid_auth": "Falsches Passwort",
       "unknown": "Ein unerwarteter Fehler ist aufgetreten",
-      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren."
+      "privacy_required": "Bitte bestätige den Datenschutzhinweis, um fortzufahren.",
+      "timeout": "Zeitüberschreitung bei der Verbindung. Bitte erneut versuchen.",
+      "invalid_url": "Ungültiges URL-Format.",
+      "no_results": "Keine passenden Ergebnisse gefunden. Bitte Suche anpassen."
     },
     "abort": {
       "already_configured": "Dieser Speedport Router ist bereits konfiguriert",
       "reconfigure_successful": "Neukonfiguration erfolgreich",
-      "reauth_successful": "Erneute Authentifizierung erfolgreich"
+      "reauth_successful": "Erneute Authentifizierung erfolgreich",
+      "single_instance_allowed": "Es wird nur eine Instanz unterstützt.",
+      "unknown": "Ein unerwarteter Fehler ist aufgetreten."
     },
     "progress": {
-      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft..."
+      "connecting": "Verbindung wird hergestellt und Konfiguration wird geprüft...",
+      "discovering": "Suche nach lokalen Diensten und Geräten...",
+      "searching": "Suche verfügbare Einträge...",
+      "validating": "Zugangsdaten werden geprüft und Metadaten geladen...",
+      "authenticating": "Authentifizierung läuft...",
+      "loading": "Optionen und Dienstfunktionen werden geladen..."
     }
   },
   "options": {
