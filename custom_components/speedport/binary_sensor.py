@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
@@ -214,7 +215,7 @@ class SpeedportMeshNodeBinarySensor(SpeedportEntity, BinarySensorEntity):
         self._attr_name = f"{hostname} Online Status"
         self._attr_icon = "mdi:router-wireless"
 
-    def _get_device(self):
+    def _get_device(self) -> Any:
         """Get the tracked device from coordinator data."""
         if self.coordinator.data is None:
             return None

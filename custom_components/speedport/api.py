@@ -490,16 +490,18 @@ class SpeedportClient:
             if hasattr(self, "_token") and self._token and not self._encrypted_mode:
                 data = {**data, "_tn": self._token}
             else:
-                # Always fetch httoken fresh from the correct referer page for POST requests.
-                # The Smart 4 router validates that the httoken matches the Referer page —
-                # a cached token from overview/index.html is silently rejected when the
-                # Referer is con_ipdata.html or similar.  The reference implementation
-                # (Andre0512/speedport-api) always fetches httoken fresh for every POST.
-                token = await self._get_httoken(ref_url, no_cache=True)
-                if not token and hasattr(self, "_token") and self._token:
-                    token = self._token
-                if token:
-                    data = {**data, "httoken" if self._encrypted_mode else "_tn": token}
+                # Always fetch httoken fresh from the correct referer page for POST requests,
+                # unless the caller already supplied an explicit httoken (e.g. Login.json
+                # reusing the token from getChallenge so the router does not reset the challenge).
+                if "httoken" not in data:
+                    token = await self._get_httoken(ref_url, no_cache=True)
+                    if not token and hasattr(self, "_token") and self._token:
+                        token = self._token
+                    if token:
+                        data = {
+                            **data,
+                            "httoken" if self._encrypted_mode else "_tn": token,
+                        }
         elif hasattr(self, "_token") and self._token and not self._encrypted_mode:
             data = {**data, "_tn": self._token}
 
@@ -634,9 +636,14 @@ class SpeedportClient:
         if cls._extract_login_locked_seconds(result) is not None:
             return True
         login_state = str(result.get("login", "")).lower()
-        return login_state in ("failed", "wrong", "error") or bool(
-            result.get("login_error")
-        )
+        return login_state in (
+            "failed",
+            "fail",
+            "wrong",
+            "error",
+            "false",
+            "denied",
+        ) or bool(result.get("login_error"))
 
     async def _get_challenge(self) -> str | None:
         """Get login challenge (Modern), trying AES-CCM encrypted request first."""
@@ -652,6 +659,7 @@ class SpeedportClient:
         payload: dict[str, str] = {"getChallenge": "1"}
         if token:
             payload["httoken"] = token
+        self._login_httoken: str | None = token or None
 
         kwargs = self._req_kwargs()
         headers = dict(kwargs.get("headers", {}))
@@ -723,6 +731,8 @@ class SpeedportClient:
                         continue
                     password_hash = sha256(auth_str).hexdigest()
                     data = {"showpw": "0", "password": password_hash}
+                    if getattr(self, "_login_httoken", None):
+                        data["httoken"] = str(self._login_httoken)
                     result = await self._post_json(
                         "data/Login.json",
                         data,
@@ -766,9 +776,9 @@ class SpeedportClient:
                         )
                     return
 
-                if self._is_login_locked_or_error(result):
-                    raise SpeedportAuthError("Invalid router password")
-                break
+                # Router issued a modern SHA256 challenge; never fall through to legacy MD5
+                # (which would spam extra G104 failed logins and trigger router lockout).
+                raise SpeedportAuthError("Invalid router password")
         except SpeedportConnectionError, SpeedportAuthError:
             # Re-raise connection/auth errors immediately without falling back to MD5
             raise

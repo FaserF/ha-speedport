@@ -469,7 +469,7 @@ class SpeedportMeshNodeSensor(SpeedportEntity, SensorEntity):
             self._attr_native_unit_of_measurement = UnitOfDataRate.MEGABITS_PER_SECOND
             self._attr_device_class = SensorDeviceClass.DATA_RATE
 
-    def _get_device(self):
+    def _get_device(self) -> Any:
         """Get the tracked device from coordinator data."""
         if self.coordinator.data is None:
             return None
