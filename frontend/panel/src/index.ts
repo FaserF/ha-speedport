@@ -17,6 +17,6 @@ export class HaIntegrationPanel extends HaPanelBase {
   }
 
   protected renderCustomSection() {
-    return renderCustomView(repoMeta);
+    return renderCustomView(repoMeta, this.hass, this._overview);
   }
 }

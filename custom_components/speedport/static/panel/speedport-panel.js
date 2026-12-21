@@ -549,7 +549,7 @@ function ct(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = rt(e?.getAttribute("data-faserf-theme"));
+	let i = rt(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return S(b, i.theme), S(x, e ? "1" : "0"), {
@@ -1499,7 +1499,7 @@ var ro, io = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -5702,7 +5702,7 @@ var ld = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -5714,7 +5714,7 @@ var ld = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
@@ -6610,45 +6610,136 @@ ef = $, ef.baseStyles = [
 	rl,
 	ud
 ], Q([v({ attribute: !1 })], $.prototype, "hass", void 0), Q([v({ attribute: !1 })], $.prototype, "route", void 0), Q([v({ type: Boolean })], $.prototype, "narrow", void 0), Q([y()], $.prototype, "_tab", void 0), Q([y()], $.prototype, "_sysTab", void 0), Q([y()], $.prototype, "_preferredEntryId", void 0), Q([y()], $.prototype, "_toast", void 0), Q([y()], $.prototype, "_overview", void 0), Q([y()], $.prototype, "_about", void 0), Q([y()], $.prototype, "_cfg", void 0), Q([y()], $.prototype, "_resilienceState", void 0);
-// panel/src/views/custom-view.ts
+// panel/src/i18n.ts
 function tf(e) {
+	let t = e;
+	return (t?.locale?.language ?? t?.language ?? "").toLowerCase().startsWith("de") ? "de" : "en";
+}
+var nf = {
+	routerStatus: "Router Status",
+	online: "Online",
+	offline: "Offline",
+	unknown: "Unknown",
+	devices: "Entities",
+	wanIp: "WAN / External IP",
+	clients: "Connected Devices",
+	wifi: "Wi-Fi",
+	detailsTitle: "Speedport Router Details",
+	noDetails: "No live router state available yet.",
+	refresh: "Refresh",
+	settings: "Settings",
+	diagnostics: "Live Telemetry"
+}, rf = {
+	routerStatus: "Router-Status",
+	online: "Online",
+	offline: "Offline",
+	unknown: "Unbekannt",
+	devices: "Entitäten",
+	wanIp: "WAN- / Externe IP",
+	clients: "Verbundene Geräte",
+	wifi: "WLAN",
+	detailsTitle: "Speedport Router-Details",
+	noDetails: "Noch keine Live-Routerdaten verfügbar.",
+	refresh: "Aktualisieren",
+	settings: "Einstellungen",
+	diagnostics: "Live-Telemetrie"
+};
+function af(e) {
+	return e === "de" ? rf : nf;
+}
+// panel/src/views/custom-view.ts
+function of(e, t, n) {
+	let r = af(tf(t)), i = Object.values(n?.devices ?? {})[0], a = (n?.entities ?? []).filter((e) => e.entity_id.startsWith("sensor.") || e.entity_id.startsWith("binary_sensor."));
 	return O`
-    <div class="ha-tab-enter">
+    <div class="ha-tab-enter" style="display:flex;flex-direction:column;gap:12px">
       ${ac({
 		eyebrow: e.domain,
-		value: e.panelConfig?.customSubpage?.label || "Details",
-		subtitle: `${e.name} workspace`,
+		value: i?.name_by_user || i?.name || r.detailsTitle,
+		subtitle: [
+			i?.manufacturer || "Telekom",
+			i?.model,
+			i?.sw_version
+		].filter(Boolean).join(" · "),
 		badge: Y(`v${e.version}`, "accent")
 	})}
-      <div class="ha-glass-card">
-        <div class="ha-hero-eyebrow">Custom Subpage</div>
-        <p style="margin:8px 0 0;font-size:0.86rem;color:var(--muted)">
-          Customize <code>frontend/panel/src/views/custom-view.ts</code> with integration-specific controls and insights.
-        </p>
+
+      <div
+        style="padding:14px;border-radius:var(--faserf-radius-lg,16px);background:var(--faserf-surface,var(--surface));border:1px solid var(--faserf-border,var(--border));box-shadow:var(--faserf-shadow-1)"
+      >
+        <div class="ha-hero-eyebrow" style="margin-bottom:8px">${r.diagnostics}</div>
+        ${a.length === 0 ? X({
+		title: r.detailsTitle,
+		subtitle: r.noDetails
+	}) : O`
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
+                ${a.slice(0, 16).map((e) => {
+		let n = t?.states?.[e.entity_id], r = n?.state, i = typeof n?.attributes?.unit_of_measurement == "string" ? n.attributes.unit_of_measurement : "";
+		return O`
+                    <div
+                      style="padding:10px 12px;border-radius:10px;background:var(--faserf-surface-2,var(--surface-2));border:1px solid var(--faserf-border,var(--border))"
+                    >
+                      <div style="font-size:0.74rem;color:var(--faserf-text-muted,var(--muted))">${e.name || e.original_name || e.entity_id.split(".")[1]}</div>
+                      <div style="font-size:0.98rem;font-weight:700;margin-top:2px;word-break:break-word">${r && r !== "unknown" && r !== "unavailable" ? `${r}${i ? ` ${i}` : ""}` : "—"}</div>
+                    </div>
+                  `;
+	})}
+              </div>
+            `}
       </div>
     </div>
   `;
 }
 // panel/src/views/home-view.ts
-function nf(e, t, n, r) {
-	return td(e, t, n, r, { beforeDevicesSlot: A });
+function sf(e, t, n) {
+	let r = e?.states;
+	if (!r) return null;
+	for (let e of t.entities) if (n.test(e.entity_id)) {
+		let t = r[e.entity_id]?.state;
+		if (t && t !== "unknown" && t !== "unavailable") return t;
+	}
+	return null;
+}
+function cf(e, t, n, r) {
+	let i = af(tf(e)), a = sf(e, n, /online|connected|internet_status|link_status/i), o = sf(e, n, /external_ip|wan_ip|ip_address/i), s = n.entities.filter((n) => n.platform === t.domain && n.entity_id.startsWith("device_tracker.") && e?.states?.[n.entity_id]?.state === "home").length, c = a === "on" || a === "connected" || a === "online" || a === "true", l = O`
+    <div class="ha-tab-enter" style="margin-bottom:12px">
+      <div class="ha-ov-kpi-row">
+        <div class="ha-ov-kpi">
+          <div class="ha-hero-eyebrow">${i.routerStatus}</div>
+          <div style="margin-top:6px">
+            ${a === null ? Y("—", "neutral") : Y(c ? i.online : i.offline, c ? "pos" : "neg")}
+          </div>
+        </div>
+        <div class="ha-ov-kpi">
+          <div class="ha-hero-eyebrow">${i.clients}</div>
+          <div class="ha-ov-kpi-val">${s > 0 ? an(s) : "—"}</div>
+        </div>
+        <div class="ha-ov-kpi">
+          <div class="ha-hero-eyebrow">${i.wanIp}</div>
+          <div style="margin-top:6px;font-weight:700;font-size:0.92rem;word-break:break-all">
+            <code>${o ?? "—"}</code>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+	return td(e, t, n, r, { beforeDevicesSlot: n.entities.length > 0 ? l : A });
 }
 // panel/src/index.ts
-var rf = class extends $ {
+var lf = class extends $ {
 	get repoMeta() {
 		return ue;
 	}
 	renderHomeSection() {
-		return nf(this.hass, ue, this._overview, this.getOverviewCallbacks());
+		return cf(this.hass, ue, this._overview, this.getOverviewCallbacks());
 	}
 	renderCustomSection() {
-		return tf(ue);
+		return of(ue, this.hass, this._overview);
 	}
-}, af = (rf.styles = [...$.baseStyles], rf);
-af = function(e, t, n, r) {
+}, uf = (lf.styles = [...$.baseStyles], lf);
+uf = function(e, t, n, r) {
 	var i = arguments.length, a = i < 3 ? t : r === null ? r = Object.getOwnPropertyDescriptor(t, n) : r, o;
 	if (typeof Reflect == "object" && typeof Reflect.decorate == "function") a = Reflect.decorate(e, t, n, r);
 	else for (var s = e.length - 1; s >= 0; s--) (o = e[s]) && (a = (i < 3 ? o(a) : i > 3 ? o(t, n, a) : o(t, n)) || a);
 	return i > 3 && a && Object.defineProperty(t, n, a), a;
-}([e("speedport-panel")], af);
-export { af as HaIntegrationPanel };
+}([e("speedport-panel")], uf);
+export { uf as HaIntegrationPanel };
