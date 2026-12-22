@@ -13,7 +13,7 @@ import inspect
 import logging
 from collections.abc import Callable, Coroutine
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 try:
     import probatio as vol
@@ -60,9 +60,12 @@ for _sym in _cf_helpers.__all__:
 
 _LOGGER = logging.getLogger(__name__)
 type NextStep = Callable[[], Any]
-_OPTIONS_FLOW_BASE = getattr(
-    config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
-)
+if TYPE_CHECKING:
+    _OPTIONS_FLOW_BASE: type[config_entries.OptionsFlow] = config_entries.OptionsFlow
+else:
+    _OPTIONS_FLOW_BASE = getattr(
+        config_entries, "OptionsFlowWithReload", config_entries.OptionsFlow
+    )
 
 
 async def _finish(task: asyncio.Task[NextStep]) -> NextStep:
@@ -568,3 +571,40 @@ __all__ = [
     "ProgressFlowMixin",
     *_cf_helpers.__all__,
 ]
+
+if __package__:
+    from .config_flow_helpers import (  # noqa: F401,E402
+        CONF_PRIVACY_ACCEPTED,
+        PRIVACY_TRANSLATIONS,
+        STANDARD_FLOW_TRANSLATIONS,
+        _extract_destinations,
+        _extract_frequency,
+        _extract_host,
+        _extract_storage,
+        _format_interval,
+        _read_manifest,
+        async_cached_lookup,
+        async_discover_local_service,
+        async_ensure_application_credentials,
+        async_get_lan_gateways,
+        build_boolean_selector,
+        build_number_selector,
+        build_panel_deep_link,
+        build_password_selector,
+        build_privacy_summary,
+        build_section,
+        build_select_selector,
+        build_start_screen_summary,
+        build_text_selector,
+        build_url_selector,
+        discover_companion_entries,
+        format_external_apis,
+        introspect_integration_package,
+        is_hassio_environment,
+        map_connection_error,
+        normalize_hassio_discovery,
+        parse_url_input,
+        probe_candidate_hosts,
+        probe_candidate_urls,
+        read_local_api_token,
+    )
