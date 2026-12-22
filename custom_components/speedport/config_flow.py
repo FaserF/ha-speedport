@@ -122,7 +122,9 @@ class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-a
         )
         return self.async_show_start_screen(schema, errors=errors)
 
-    async def async_step_dhcp(self, discovery_info: Any) -> config_entries.ConfigFlowResult:
+    async def async_step_dhcp(
+        self, discovery_info: Any
+    ) -> config_entries.ConfigFlowResult:
         """Handle DHCP discovery for Telekom Speedport routers."""
         ip = str(getattr(discovery_info, "ip", "") or DEFAULT_HOST).strip()
         await self.async_set_unique_id(ip)
@@ -137,10 +139,16 @@ class SpeedportConfigFlow(BaseConfigFlow, domain=DOMAIN):  # type: ignore[call-a
             schema, discovery_status=f"Speedport detected at {ip}"
         )
 
-    async def async_step_ssdp(self, discovery_info: Any) -> config_entries.ConfigFlowResult:
+    async def async_step_ssdp(
+        self, discovery_info: Any
+    ) -> config_entries.ConfigFlowResult:
         """Handle SSDP discovery for Telekom Speedport routers."""
         url_str = str(getattr(discovery_info, "ssdp_location", "") or "")
-        host = URL(url_str).host if url_str.startswith(("http://", "https://")) else DEFAULT_HOST
+        host = (
+            URL(url_str).host
+            if url_str.startswith(("http://", "https://"))
+            else DEFAULT_HOST
+        )
         host = host or DEFAULT_HOST
         await self.async_set_unique_id(host)
         self._abort_if_unique_id_configured()
