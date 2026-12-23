@@ -69,8 +69,6 @@ try:
         version_is_newer,
     )
 except ImportError:
-    from faserf_update_core import ProgressEvent
-
     from faserf_ha_templates.update_base import (
         DEFAULT_TTL_SECONDS,
         GitHubReleaseCache,
@@ -79,6 +77,9 @@ except ImportError:
         format_aggregated_release_notes,
         version_is_newer,
     )
+
+    # isort: split
+    from faserf_update_core import ProgressEvent
 
 try:
     from homeassistant.components.update import UpdateEntity, UpdateEntityFeature
