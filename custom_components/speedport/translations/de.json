@@ -68,6 +68,15 @@
           "update_interval": "Aktualisierungsintervall (Sekunden)",
           "enable_device_tracker": "Geräteerkennung aktivieren",
           "logout_after_fetch": "Nach jedem Abruf ausloggen (verhindert Sperre der Telekom Zuhause App)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optionales Override)"
+            }
+          }
         }
       }
     }

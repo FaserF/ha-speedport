@@ -68,6 +68,15 @@
           "update_interval": "Update interval (seconds)",
           "enable_device_tracker": "Enable device tracking",
           "logout_after_fetch": "Log out after each fetch (prevents Telekom Zuhause App lockout)"
+        },
+        "sections": {
+          "github_api": {
+            "name": "GitHub API (Optional)",
+            "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
+            "data": {
+              "github_token": "GitHub Personal Access Token (optional override)"
+            }
+          }
         }
       }
     }
