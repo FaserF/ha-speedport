@@ -15,6 +15,11 @@ from homeassistant.helpers.update_coordinator import (
     UpdateFailed,
 )
 
+try:
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+except ImportError:
+    UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
+
 from .api import (
     SpeedportAuthError,
     SpeedportClient,
@@ -74,8 +79,14 @@ class SpeedportDataCoordinator(DataUpdateCoordinator[SpeedportData]):
                 raise ConfigEntryAuthFailed(
                     f"Authentication error: {retry_err}"
                 ) from retry_err
-        except (SpeedportConnectionError, Exception) as err:
-            raise UpdateFailed(f"Error fetching Speedport data: {err}") from err
+        except SpeedportConnectionError as err:
+            raise UpdateFailedUnreachable(
+                f"Speedport unreachable: {type(err).__name__}: {err}"
+            ) from err
+        except Exception as err:
+            raise UpdateFailed(
+                f"Error fetching Speedport data: {type(err).__name__}: {err}"
+            ) from err
 
         # Fetch update info (only trigger active remote check once per 24h to avoid session/TR-069 lock)
         try:
