@@ -17,6 +17,7 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from .const import DATA_COORDINATOR, DOMAIN
 from .coordinator import SpeedportDataCoordinator
 from .entity import SpeedportEntity
+from .self_update_base import async_setup_self_update
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -32,6 +33,7 @@ async def async_setup_entry(
     ]
 
     async_add_entities([SpeedportUpdateEntity(coordinator)])
+    await async_setup_self_update(hass, entry, async_add_entities)
 
 
 class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
