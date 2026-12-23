@@ -44,7 +44,7 @@ Home Assistant integration for Telekom Speedport Modem/Router (`v1.2.0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-speedport`
 - **HA Domain:** `speedport` (`local_polling`)
-- **Detected CLI Flags:** 18 option(s)
+- **Detected CLI Flags:** 3 option(s)
 
 ## 📋 Prerequisites
 
@@ -65,6 +65,8 @@ Home Assistant integration for Telekom Speedport Modem/Router (`v1.2.0`)
 | `password` | `config:user, config:reconfigure, config:reauth_confirm` | `string/auto` | Router password |
 | `use_https` | `config:user` | `string/auto` | Use HTTPS |
 | `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `sentinel_issues_opt_in` | `config:privacy` | `string/auto` | Optional: Share redacted error & diagnostic reports via HA Sentinel |
+| `sentinel_analytics_opt_in` | `config:privacy` | `string/auto` | Optional: Share anonymous usage counters via HA Sentinel |
 | `update_interval` | `options:init` | `option` | Update interval (seconds) |
 | `enable_device_tracker` | `options:init` | `option` | Enable device tracking |
 | `logout_after_fetch` | `options:init` | `option` | Log out after each fetch (prevents Telekom Zuhause App lockout) |
