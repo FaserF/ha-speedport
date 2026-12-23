@@ -44,7 +44,7 @@ Home Assistant integration for Telekom Speedport Modem/Router (`v1.2.0`)
 - **Type:** `ha-integration`
 - **Repository:** `https://github.com/FaserF/ha-speedport`
 - **HA Domain:** `speedport` (`local_polling`)
-- **Detected CLI Flags:** 3 option(s)
+- **Detected CLI Flags:** 18 option(s)
 
 ## 📋 Prerequisites
 
