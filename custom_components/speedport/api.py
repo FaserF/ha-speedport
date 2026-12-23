@@ -9,10 +9,8 @@ Supports multiple generations of Speedport routers:
 from __future__ import annotations
 
 import asyncio  # noqa: F401
-import time  # noqa: F401
-
-import json
 import logging
+import time  # noqa: F401
 import re
 from typing import Any, cast
 
