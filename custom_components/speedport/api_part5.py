@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from contextlib import suppress
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
@@ -20,11 +20,26 @@ _LOGGER = logging.getLogger(__name__)
 DEFAULT_KEY = "cdc0cac1280b516e674f0057e4929bca84447cca8425007e33a88a5cf598a190"
 HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
-from .api import _parse_response
+from .api import _parse_response  # noqa: E402
 
 
 class _SpeedportClientPart5Mixin:
     """Mixin part 5 for SpeedportClient."""
+
+    if TYPE_CHECKING:
+        _base_url: str
+        _cached_httokens: dict[str, str]
+        _encrypted_mode: bool | None
+        _host: str
+        _logged_in: bool
+        _login_key: str | None
+        _token: str | None
+        _password: str
+        _post_json: Any
+        _sagemcom_client: Any
+        _session: Any
+        _use_https: bool
+        _xmo_api_detected: bool | None
 
     async def _uses_sagemcom_xmo(self) -> bool:
         """Detect the verified SHA512 XMO login used by Speedport Pro Plus."""

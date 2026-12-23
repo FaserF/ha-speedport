@@ -17,6 +17,10 @@ import aiohttp
 from Crypto.Cipher import AES
 from yarl import URL
 
+from .models import SpeedportAuthError as SpeedportAuthError
+from .models import SpeedportConnectionError as SpeedportConnectionError
+from .models import SpeedportData as SpeedportData
+from .models import WlanDevice as WlanDevice
 from .xmo import (
     SagemcomXmoClient,
 )
@@ -130,14 +134,20 @@ def _parse_response(
     return {}
 
 
-from .api_part1 import _SpeedportClientPart1Mixin
-from .api_part2 import _SpeedportClientPart2Mixin
-from .api_part3 import _SpeedportClientPart3Mixin
-from .api_part4 import _SpeedportClientPart4Mixin
-from .api_part5 import _SpeedportClientPart5Mixin
+from .api_part1 import _SpeedportClientPart1Mixin  # noqa: E402
+from .api_part2 import _SpeedportClientPart2Mixin  # noqa: E402
+from .api_part3 import _SpeedportClientPart3Mixin  # noqa: E402
+from .api_part4 import _SpeedportClientPart4Mixin  # noqa: E402
+from .api_part5 import _SpeedportClientPart5Mixin  # noqa: E402
 
 
-class SpeedportClient(_SpeedportClientPart1Mixin, _SpeedportClientPart2Mixin, _SpeedportClientPart3Mixin, _SpeedportClientPart4Mixin, _SpeedportClientPart5Mixin):
+class SpeedportClient(
+    _SpeedportClientPart1Mixin,
+    _SpeedportClientPart2Mixin,
+    _SpeedportClientPart3Mixin,
+    _SpeedportClientPart4Mixin,
+    _SpeedportClientPart5Mixin,
+):
     """API client for Telekom Speedport routers.
 
     Supports legacy (plain), modern (encrypted), and Sagemcom XMO models.
@@ -192,33 +202,4 @@ class SpeedportClient(_SpeedportClientPart1Mixin, _SpeedportClientPart2Mixin, _S
         self._prev_bytes_sent: int | None = None
         self._prev_bytes_time: float | None = None
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
     # Action methods
-
-
-
-
-
-

@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import re
 from contextlib import suppress
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .models import (
     SpeedportAuthError,
@@ -26,6 +26,14 @@ HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
 class _SpeedportClientPart1Mixin:
     """Mixin part 1 for SpeedportClient."""
+
+    if TYPE_CHECKING:
+        _cached_httokens: dict[str, str]
+        _ensure_auth: Any
+        _get_json: Any
+        _post_json: Any
+        _sagemcom_client: Any
+        login: Any
 
     def _build_data(
         self,

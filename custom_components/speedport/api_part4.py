@@ -7,7 +7,7 @@ import logging
 import re
 from contextlib import suppress
 from hashlib import md5, sha256
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 
 import aiohttp
@@ -21,11 +21,28 @@ _LOGGER = logging.getLogger(__name__)
 DEFAULT_KEY = "cdc0cac1280b516e674f0057e4929bca84447cca8425007e33a88a5cf598a190"
 HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
-from .api import _encode, _parse_response
+from .api import _encode, _parse_response  # noqa: E402
 
 
 class _SpeedportClientPart4Mixin:
     """Mixin part 4 for SpeedportClient."""
+
+    if TYPE_CHECKING:
+        _base_url: str
+        _encrypted_mode: bool | None
+        _cached_httokens: dict[str, str]
+        _create_sagemcom_client: Any
+        _ensure_auth: Any
+        _get_httoken: Any
+        _host: str
+        _login_key: str | None
+        _maybe_upgrade_https: Any
+        _password: str
+        _req_kwargs: Any
+        _sagemcom_client: Any
+        _session: Any
+        _token: str | None
+        _uses_sagemcom_xmo: Any
 
     async def _post_json(
         self, path: str, data: dict[str, Any], referer: str = "", auth: bool = True

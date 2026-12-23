@@ -5,7 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from .models import (
     SpeedportAuthError,
@@ -20,6 +20,16 @@ HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
 class _SpeedportClientPart3Mixin:
     """Mixin part 3 for SpeedportClient."""
+
+    if TYPE_CHECKING:
+        _build_data: Any
+        _get_json: Any
+        _get_sagemcom_data: Any
+        _get_totr64_stats: Any
+        _logged_in: bool
+        _sagemcom_client: Any
+        _uses_sagemcom_xmo: Any
+        login: Any
 
     async def _ensure_auth(self) -> None:
         """Ensure we are logged in."""

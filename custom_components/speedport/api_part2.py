@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import re
 import time
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import aiohttp
 
@@ -16,6 +16,16 @@ HEX_RE = re.compile(r"^[0-9a-fA-F]+$")
 
 class _SpeedportClientPart2Mixin:
     """Mixin part 2 for SpeedportClient."""
+
+    if TYPE_CHECKING:
+        _host: str
+        _prev_bytes_received: int | None
+        _prev_bytes_sent: int | None
+        _prev_bytes_time: float | None
+        _session: Any
+        _totr64_backoff_until: float
+        _totr64_enabled: bool
+        _totr64_interface_idx: int | None
 
     async def _get_totr64_stats(self) -> dict[str, Any]:
         """Fetch byte counters from ToTR64 SOAP endpoint (Port 5438)."""
