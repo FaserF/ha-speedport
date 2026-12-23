@@ -16,7 +16,7 @@ from homeassistant.helpers.update_coordinator import (
 )
 
 try:
-    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable
+    from homeassistant.helpers.update_coordinator import UpdateFailedUnreachable  # type: ignore[attr-defined]
 except ImportError:
     UpdateFailedUnreachable = UpdateFailed  # type: ignore[misc,assignment]
 
