@@ -1,7 +1,6 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": [
-    "github>FaserF/repo-template//renovate/default",
-    "github>FaserF/repo-template//renovate/jellyfin-plugin"
+    "github>FaserF/repo-template//renovate/default"
   ]
 }
