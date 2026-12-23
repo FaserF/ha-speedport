@@ -35,136 +35,61 @@ Home Assistant integration for Telekom Speedport Modem/Router
 [🛡️ Security](https://faserf.github.io/ha-speedport/security/)
 <!-- readme:docs-end -->
 
-<!-- readme:custom-start -->
-[![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-speedport/latest/speedport.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
-<!-- ha-marketplace:exclude-end -->
+<!-- readme:auto-start -->
 
-A high-performance, modern Home Assistant integration for Telekom Speedport routers. Monitor your internet connection, track connected devices, manage WiFi, and control your router directly from Home Assistant.
+## 🏗️ Architecture Overview
 
-> [!IMPORTANT]
-> **Testing Disclaimer**: This integration is primarily developed and tested using a **Speedport W 724V**. While it is designed to be theoretically compatible with all Speedport routers using the native web API, I cannot guarantee full functionality for other models. Bug reports for other models can only be addressed with limited support as I lack the hardware for live testing.
+Home Assistant integration for Telekom Speedport Modem/Router (`v1.2.0`)
 
----
+- **Type:** `ha-integration`
+- **Repository:** `https://github.com/FaserF/ha-speedport`
+- **HA Domain:** `speedport` (`local_polling`)
+- **Detected CLI Flags:** 3 option(s)
 
----
+## 📋 Prerequisites
 
-## 🔌 Recommended Hardware & Ecosystem Links
+- Home Assistant `2026.3.0+`
+- HACS / Home Assistant Marketplace (recommended) or manual copy
 
-| Device / Service | Integration Use Case | Link |
-| :--- | :--- | :--- |
-| **OpenWrt-kompatible Wi-Fi 6/7 Router & Gateways** | Native Ubus/RPC, WireGuard, SQM & Präsenz-Erkennung in Home Assistant | [Offizielle Geräte-Seite →](https://openwrt.org/) |
-| **Home Assistant Green / Yellow Zentrale** | Dedizierter, stromsparender 24/7 Smart-Home-Host | [Offizielle Geräte-Seite →](https://fabiseitz.de/go/ha-hardware) |
+## 🚀 Quickstart
 
----
+1. Install via **Home Assistant Marketplace (fka HACS)** or copy `custom_components/speedport` into your HA `/config/custom_components/`.
+2. Restart Home Assistant.
+3. Go to **Settings → Devices & Services → Add Integration** and select **Telekom Speedport**.
 
-## 📶 Supported Models
-
-| Model | Status | Notes |
-| :--- | :--- | :--- |
-| **Speedport W 724V** | ✅ **Tested** | Primary development model. |
-| **Speedport Smart 4R Typ A** | ✅ **Tested** | Confirmed working by user ([#10](https://github.com/FaserF/ha-speedport/issues/10)). Supports AES-CCM encrypted `getChallenge`, CSRF `httoken`, and automatic HTTP → HTTPS redirect upgrade. |
-| **Speedport Smart 4 Typ B** | ✅ **Tested** | Confirmed working by user ([#23](https://github.com/FaserF/ha-speedport/issues/23)). |
-| **Speedport Smart 4 Typ A** | ✅ **Tested** | Confirmed working by user ([#186](https://github.com/FaserF/ha-speedport/issues/186)). |
-| Speedport Smart 1 / 2 / 3 / 4 | ⚠️ Theoretical | Should work via encrypted API, but untested. |
-| Speedport Smart 3 / 4 (other types) | ⚠️ Theoretical | Should work via encrypted/plain API, but untested. |
-| Speedport Pro / Pro Plus | ⚠️ Theoretical | Should work via encrypted API, but untested. |
-| Speedport Hybrid / Hybrid 2 | ⚠️ Theoretical | Should work via native web API, but untested. |
-| Speedport Entry / Entry 2 / Entry 21 | ⚠️ Theoretical | Basic sensors should work, untested. |
-| Speedport Neo | ⚠️ Theoretical | Basic sensors should work, untested. |
-| Speedport W 723V / W 921V / W 922V | ⚠️ Theoretical | Basic sensors should work, untested. |
-
-## ✨ Features
-
-- **Real-time Monitoring**:
-  - Track **Online Status**, **Public IP (IPv4/IPv6)**, and **DSL Sync speeds**.
-  - Monitor live **Internet Throughput** (Download/Upload rates).
-  - Track the number of **Connected Devices**.
-- **WiFi Management**:
-  - Toggle **Main WiFi** and **Guest WiFi** via switches.
-  - View **SSIDs** for 2.4 GHz, 5 GHz, and Guest networks.
-  - Trigger **WPS Pairing** via a button.
-  - Generate **Wi-Fi QR Codes** to easily share the main or guest network.
-- **Router Control**:
-  - **Reboot** the router directly from HA.
-  - Trigger an **Internet Reconnect** to get a new IP address.
-- **Device Tracking**:
-  - Automatically discovers and tracks all devices connected to the router.
-  - Provides reliable presence detection for your home network.
-- **Native Experience**:
-  - **Full Localization**: English and German translations included.
-  - **Visit Button**: Direct link to your router's web interface from the device page.
-  - **Firmware & Model**: Accurate display of your router's hardware model and current firmware version.
-
-<!-- ha-marketplace:exclude-start -->
 ## ⚙️ Configuration
 
-1. Navigate to **Settings > Devices & Services** in Home Assistant.
-2. Click **Add Integration** and search for **Telekom Speedport**.
-3. Enter your router's **IP Address** (usually `192.168.2.1` or `speedport.ip`) and your **Router Password**.
+| Key | Scope | Type | Description |
+| :--- | :--- | :--- | :--- |
+| `host` | `config:user, config:reconfigure` | `string/auto` | Host or IP address |
+| `password` | `config:user, config:reconfigure, config:reauth_confirm` | `string/auto` | Router password |
+| `use_https` | `config:user` | `string/auto` | Use HTTPS |
+| `privacy_accepted` | `config:privacy` | `string/auto` | I understand and accept this data processing |
+| `update_interval` | `options:init` | `option` | Update interval (seconds) |
+| `enable_device_tracker` | `options:init` | `option` | Enable device tracking |
+| `logout_after_fetch` | `options:init` | `option` | Log out after each fetch (prevents Telekom Zuhause App lockout) |
 
-## 🛠️ Options
+## 🔌 Services & Endpoints
 
-Click **Configure** on the integration page to adjust the **Update Interval** (default: 60 seconds), enable/disable device tracking, or configure the logout behavior.
+**Home Assistant Services:** `speedport.generate_report`, `speedport.get_raw_data`, `speedport.reboot`, `speedport.reconnect`, `speedport.wps_on`
 
-## ⚠️ Troubleshooting & Known Limitations
+## 🔗 Automatic FaserF Ecosystem Connectors
 
-### Telekom Zuhause App — "The device list could not be loaded"
-
-Speedport routers typically enforce a single active session lock. Because Home Assistant periodically polls the router's API to fetch updates, keeping the session open continuously blocks background administration synchronization (like TR-069 / EasySupport) that the Telekom cloud uses to query the router. As a result, the **Telekom Zuhause app** eventually fails to show connected devices and displays:
-> *"The device list could not be loaded. Please try again."*
-
-**Solution/Workaround:**
-
-1. Navigate to **Settings > Devices & Services** in Home Assistant.
-2. Find the **Telekom Speedport** integration and click **Configure**.
-3. Check the option **Log out after each fetch (prevents Telekom Zuhause App lockout)**.
-
-This will log out the integration at the end of each update cycle, releasing the session lock and allowing the Telekom Zuhause app to query the router normally. Note that this adds a small amount of network overhead for the integration, as it must log in on every poll.
-
-## 🧱 Entities
-
-The integration provides the following entities (depending on your router model):
-
-| Platform | Entity | Description |
+| Connector | Protocol | Integration |
 | :--- | :--- | :--- |
-| **Sensor** | Router State | Current state of the router system. |
-| **Sensor** | Online Status | Detailed connectivity status. |
-| **Sensor** | Public IPv4/v6 | Your external IP addresses. |
-| **Sensor** | DSL Up/Down | Synchronized DSL speeds. |
-| **Sensor** | Internet Up/Down | Real-time traffic throughput. |
-| **Sensor** | Internet Uptime | When the current session started. |
-| **Sensor** | DSL PoP | The DSL access point (Point of Presence). |
-| **Binary Sensor** | Internet Connection | Overall connectivity status. |
-| **Binary Sensor** | DSL Link / WiFi | State of the physical link and radios. |
-| **Switch** | WiFi / Guest WiFi | Control your wireless networks. |
-| **Button** | Reboot / Reconnect | Remote management controls. |
-| **Button** | WPS Pairing | Trigger WPS connection process. |
-| **Update** | Firmware Update | Monitor and install router updates. |
-| **Image** | Wi-Fi QR Code | Dynamically generated QR codes to join Wi-Fi. |
-| **Device Tracker** | [Device Name] | Presence tracking for all network clients. |
+| **Home Assistant Supervisor / Core** | `native` | Standardized `faserf-ha-templates` / `faserf-addon-sdk` lifecycle & repairs |
 
-## 🧑‍💻 Development
+## 🛠️ Troubleshooting
 
-This project uses modern Python development tools:
+- `cannot_connect`: Unable to connect to the Speedport router
+- `invalid_auth`: Invalid password
+- `invalid_url`: Invalid URL format.
+- `no_results`: No matching results found. Please adjust your search.
+- `privacy_required`: Please confirm the data processing notice to continue.
+- `timeout`: Connection timed out. Please try again.
+- `unknown`: An unexpected error occurred
 
-- `ruff` for linting and formatting
-- `mypy` for static typing
-- `pytest` for unit testing
-
-### Setup
-
-```bash
-python3 -m venv venv
-source venv/bin/activate
-pip install -r requirements_test.txt
-```
-
-## Credits & Acknowledgements
-
-- **[stevenrudolphcom/telekom-devices](https://github.com/stevenrudolphcom/telekom-devices)** ([@stevenrudolphcom](https://github.com/stevenrudolphcom)): Contributed the Speedport Pro Plus Sagemcom XMO/SHA-512 integration, `Refresh Router Details` button entity, additional diagnostics redactions, and the optional Lovelace Router Flyout Card.
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-<!-- readme:custom-end -->
+<!-- readme:auto-end -->
 
 <!-- readme:install-start -->
 <!-- ha-marketplace:exclude-start -->
