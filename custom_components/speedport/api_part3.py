@@ -121,7 +121,7 @@ class _SpeedportClientPart3Mixin:
                 for k, v in overview.items():
                     if k not in raw or not raw[k]:
                         raw[k] = v
-            except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                 raise
             except Exception as exc:
                 _LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
@@ -184,7 +184,7 @@ class _SpeedportClientPart3Mixin:
                     result = await self._get_json(path, referer=referer, auth=auth)
                     if result:
                         raw.update(result)
-                except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
+                except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                     raise
                 except Exception as exc:
                     _LOGGER.debug("Failed to fetch %s: %s", path, exc)
@@ -220,7 +220,7 @@ class _SpeedportClientPart3Mixin:
             for k, v in heartbeat.items():
                 if k not in raw or not raw[k]:
                     raw[k] = v
-        except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
+        except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
             raise
         except Exception as exc:
             _LOGGER.debug("Login.json heartbeat failed: %s", exc)
@@ -267,7 +267,7 @@ class _SpeedportClientPart3Mixin:
                         )
                     ):
                         break
-            except SpeedportConnectionError, SpeedportAuthError, TimeoutError:
+            except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                 raise
             except Exception as exc:
                 _LOGGER.debug("Failed to fetch %s: %s", device_path, exc)

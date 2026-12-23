@@ -195,7 +195,7 @@ class _SpeedportClientPart4Mixin:
             return None
         try:
             lock_secs = int(str(raw_lock).strip())
-        except ValueError, TypeError:
+        except (ValueError, TypeError):
             return None
         return lock_secs if lock_secs > 0 else None
 
@@ -348,7 +348,7 @@ class _SpeedportClientPart4Mixin:
                 # Router issued a modern SHA256 challenge; never fall through to legacy MD5
                 # (which would spam extra G104 failed logins and trigger router lockout).
                 raise SpeedportAuthError("Invalid router password")
-        except SpeedportConnectionError, SpeedportAuthError:
+        except (SpeedportConnectionError, SpeedportAuthError):
             # Re-raise connection/auth errors immediately without falling back to MD5
             raise
         except Exception as exc:
