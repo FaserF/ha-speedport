@@ -1,6 +1,7 @@
 """Pytest configuration and fixtures for the Speedport integration tests."""
 
 import asyncio
+import importlib.machinery
 import inspect
 import sys
 from dataclasses import dataclass
@@ -79,6 +80,8 @@ class MockCoordinator:
 # Create a module factory to avoid MagicMock issues
 def create_mock_module(name, attributes):
     mock = MagicMock()
+    mock.__spec__ = importlib.machinery.ModuleSpec(name, None, is_package=True)
+    mock.__path__ = []
     for attr, val in attributes.items():
         setattr(mock, attr, val)
     sys.modules[name] = mock
@@ -195,7 +198,10 @@ essential_modules = [
     "homeassistant.helpers.typing",
     "homeassistant.helpers.aiohttp_client",
     "homeassistant.helpers.config_validation",
+    "homeassistant.helpers.service",
+    "homeassistant.helpers.issue_registry",
     "homeassistant.util",
+    "homeassistant.util.hass_dict",
 ]
 
 create_mock_module(
@@ -209,7 +215,10 @@ create_mock_module(
 
 for mod in essential_modules:
     if mod not in sys.modules:
-        sys.modules[mod] = MagicMock()
+        m = MagicMock()
+        m.__spec__ = importlib.machinery.ModuleSpec(mod, None, is_package=True)
+        m.__path__ = []
+        sys.modules[mod] = m
 
 # homeassistant.core.callback should be a pass-through decorator
 core_mock = create_mock_module("homeassistant.core", {})
