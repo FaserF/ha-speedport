@@ -330,7 +330,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "architecture-overview",
 			title: "🏗️ Architecture Overview",
-			html: "<p>Home Assistant integration for Telekom Speedport Modem/Router (<code>v1.2.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-speedport</code></li>\n<li><strong>HA Domain:</strong> <code>speedport</code> (<code>local_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 18 option(s)</li>\n</ul>"
+			html: "<p>Home Assistant integration for Telekom Speedport Modem/Router (<code>v1.2.0</code>)</p>\n<ul>\n<li><strong>Type:</strong> <code>ha-integration</code></li>\n<li><strong>Repository:</strong> <code>https://github.com/FaserF/ha-speedport</code></li>\n<li><strong>HA Domain:</strong> <code>speedport</code> (<code>local_polling</code>)</li>\n<li><strong>Detected CLI Flags:</strong> 3 option(s)</li>\n</ul>"
 		},
 		{
 			id: "prerequisites",
@@ -345,7 +345,7 @@ var re = (e, t, n) => (n.configurable = !0, n.enumerable = !0, Reflect.decorate 
 		{
 			id: "configuration",
 			title: "⚙️ Configuration",
-			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>host</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Host or IP address |</p>\n<p>| <code>password</code> | <code>config:user, config:reconfigure, config:reauth_confirm</code> | <code>string/auto</code> | Router password |</p>\n<p>| <code>use_https</code> | <code>config:user</code> | <code>string/auto</code> | Use HTTPS |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>update_interval</code> | <code>options:init</code> | <code>option</code> | Update interval (seconds) |</p>\n<p>| <code>enable_device_tracker</code> | <code>options:init</code> | <code>option</code> | Enable device tracking |</p>\n<p>| <code>logout_after_fetch</code> | <code>options:init</code> | <code>option</code> | Log out after each fetch (prevents Telekom Zuhause App lockout) |</p>"
+			html: "<p>| Key | Scope | Type | Description |</p>\n<p>| :--- | :--- | :--- | :--- |</p>\n<p>| <code>host</code> | <code>config:user, config:reconfigure</code> | <code>string/auto</code> | Host or IP address |</p>\n<p>| <code>password</code> | <code>config:user, config:reconfigure, config:reauth_confirm</code> | <code>string/auto</code> | Router password |</p>\n<p>| <code>use_https</code> | <code>config:user</code> | <code>string/auto</code> | Use HTTPS |</p>\n<p>| <code>privacy_accepted</code> | <code>config:privacy</code> | <code>string/auto</code> | I understand and accept this data processing |</p>\n<p>| <code>sentinel_issues_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share redacted error &amp; diagnostic reports via HA Sentinel |</p>\n<p>| <code>sentinel_analytics_opt_in</code> | <code>config:privacy</code> | <code>string/auto</code> | Optional: Share anonymous usage counters via HA Sentinel |</p>\n<p>| <code>update_interval</code> | <code>options:init</code> | <code>option</code> | Update interval (seconds) |</p>\n<p>| <code>enable_device_tracker</code> | <code>options:init</code> | <code>option</code> | Enable device tracking |</p>\n<p>| <code>logout_after_fetch</code> | <code>options:init</code> | <code>option</code> | Log out after each fetch (prevents Telekom Zuhause App lockout) |</p>"
 		},
 		{
 			id: "services-endpoints",
@@ -555,7 +555,7 @@ function it(e = globalThis.document?.documentElement ?? null) {
 			};
 		}
 	}
-	let i = de(e?.getAttribute("data-faserf-theme"));
+	let i = de(e?.getAttribute("data-theme"));
 	if (i) {
 		let e = !!i.oled;
 		return E(ae, i.theme), E(oe, e ? "1" : "0"), {
@@ -1505,7 +1505,7 @@ var ro, io = function(e, t, n, r) {
             <button
               type="button"
               role="radio"
-              data-faserf-theme-option=${e.id}
+              data-theme-option=${e.id}
               aria-checked=${String(this.theme === e.id)}
               @click=${() => this._selectTheme(e.id)}
             >
@@ -6285,7 +6285,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="light"]),
-  :host([data-faserf-theme="light"]) {
+  :host([data-faserf-theme="minimal"]) {
     color-scheme: light;
     --primary-background-color: var(--faserf-bg, oklch(0.975 0.006 250));
     --ha-panel-background: var(--faserf-bg, oklch(0.975 0.006 250));
@@ -6297,7 +6297,7 @@ var np = class {
   }
 
   :host([data-faserf-theme="dark"]),
-  :host([data-faserf-theme="dark"]) {
+  :host([data-faserf-theme="glass"]) {
     color-scheme: dark;
     --primary-background-color: var(--faserf-bg, oklch(0.145 0.016 255));
     --ha-panel-background: var(--faserf-bg, oklch(0.145 0.016 255));
