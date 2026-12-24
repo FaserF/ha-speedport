@@ -29,15 +29,15 @@ function findEntityState(
 }
 
 /**
- * Hybrid Overview matching ha-openwrt: compact router KPI cards in `beforeDevicesSlot`,
- * followed by `renderAutoOverview` for all Home Assistant devices & entities.
+ * Hybrid Overview matching ha-openwrt: compact router KPI cards passed via
+ * `HaPanelBase.getOverviewSlots().beforeDevicesSlot`.
  */
-export function renderHomeView(
+export function renderHomeKpis(
   hass: OverviewHassApi | undefined,
   meta: HaRepoMeta,
   state: AutoOverviewState,
-  callbacks: AutoOverviewCallbacks,
-): TemplateResult {
+): TemplateResult | typeof nothing {
+  if (state.entities.length === 0) return nothing;
   const t = getStrings(resolvePanelLang(hass));
   const onlineVal = findEntityState(hass, state, /online|connected|internet_status|link_status/i);
   const wanIp = findEntityState(hass, state, /external_ip|wan_ip|ip_address/i);
@@ -46,7 +46,7 @@ export function renderHomeView(
   ).length;
   const isOnline = onlineVal === "on" || onlineVal === "connected" || onlineVal === "online" || onlineVal === "true";
 
-  const beforeDevicesSlot = html`
+  return html`
     <div class="ha-tab-enter" style="margin-bottom:12px">
       <div class="ha-ov-kpi-row">
         <div class="ha-ov-kpi">
@@ -70,8 +70,15 @@ export function renderHomeView(
       </div>
     </div>
   `;
+}
 
+export function renderHomeView(
+  hass: OverviewHassApi | undefined,
+  meta: HaRepoMeta,
+  state: AutoOverviewState,
+  callbacks: AutoOverviewCallbacks,
+): TemplateResult {
   return renderAutoOverview(hass, meta, state, callbacks, {
-    beforeDevicesSlot: state.entities.length > 0 ? beforeDevicesSlot : nothing,
+    beforeDevicesSlot: renderHomeKpis(hass, meta, state),
   });
 }
