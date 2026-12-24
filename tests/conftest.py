@@ -44,6 +44,7 @@ class MockEntity:
     _attr_unique_id: str | None = None
     _attr_name: str | None = None
     _attr_available: bool = True
+    _attr_entity_registry_enabled_default: bool = True
 
     @property
     def unique_id(self) -> str | None:
@@ -56,6 +57,10 @@ class MockEntity:
     @property
     def available(self) -> bool:
         return self._attr_available
+
+    @property
+    def entity_registry_enabled_default(self) -> bool:
+        return self._attr_entity_registry_enabled_default
 
     async def async_added_to_hass(self) -> None:
         pass
@@ -71,7 +76,9 @@ class MockCoordinator:
     """Base class for all mocked HA coordinators."""
 
     def __init__(self, *args, **kwargs):
-        pass
+        self.hass = args[0] if args else kwargs.get("hass")
+        self.data = None
+        self.last_update_success = True
 
     def __class_getitem__(cls, item):
         return cls
@@ -89,6 +96,8 @@ def create_mock_module(name, attributes):
 
 
 # Setup mocks
+ha_root = create_mock_module("homeassistant", {})
+create_mock_module("homeassistant.components", {})
 create_mock_module("homeassistant.helpers.entity", {"Entity": MockEntity})
 create_mock_module(
     "homeassistant.components.sensor",
@@ -112,6 +121,21 @@ create_mock_module(
     {
         "SwitchEntity": MockEntity,
         "SwitchEntityDescription": MockEntityDescription,
+    },
+)
+create_mock_module(
+    "homeassistant.components.button",
+    {
+        "ButtonEntity": MockEntity,
+        "ButtonEntityDescription": MockEntityDescription,
+    },
+)
+create_mock_module(
+    "homeassistant.components.update",
+    {
+        "UpdateEntity": MockEntity,
+        "UpdateDeviceClass": MagicMock(FIRMWARE="firmware"),
+        "UpdateEntityFeature": MagicMock(INSTALL=1),
     },
 )
 create_mock_module(
@@ -187,11 +211,102 @@ create_mock_module(
 )
 
 
+class _MockConfigFlow:
+    """Minimal ConfigFlow stub supporting domain= and flow helpers."""
+
+    def __init_subclass__(cls, **kwargs: Any) -> None:
+        super().__init_subclass__()
+
+    def __init__(self) -> None:
+        self.hass: Any = None
+        self.context: dict[str, Any] = {}
+        self._unique_id: str | None = None
+
+    async def async_set_unique_id(self, unique_id: str | None = None) -> None:
+        self._unique_id = unique_id
+
+    def _abort_if_unique_id_configured(self) -> None:
+        pass
+
+    def async_show_form(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "form", **kwargs}
+
+    def async_show_menu(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "menu", **kwargs}
+
+    def async_create_entry(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "create_entry", **kwargs}
+
+    def async_abort(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "abort", **kwargs}
+
+    def async_update_reload_and_abort(self, entry: Any, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "abort", "reason": "reconfigure_successful", "entry": entry, **kwargs}
+
+
+class _MockOptionsFlow:
+    """Minimal OptionsFlow stub."""
+
+    def __init__(self) -> None:
+        self.hass: Any = None
+
+    def async_show_form(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "form", **kwargs}
+
+    def async_show_menu(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "menu", **kwargs}
+
+    def async_create_entry(self, **kwargs: Any) -> dict[str, Any]:
+        return {"type": "create_entry", **kwargs}
+
+
+class ConfigEntryAuthFailed(Exception):
+    """Mock ConfigEntryAuthFailed."""
+
+
+class HomeAssistantError(Exception):
+    """Mock HomeAssistantError."""
+
+
+create_mock_module(
+    "homeassistant.config_entries",
+    {
+        "ConfigFlow": _MockConfigFlow,
+        "OptionsFlow": _MockOptionsFlow,
+        "OptionsFlowWithReload": _MockOptionsFlow,
+        "ConfigEntry": MagicMock,
+        "ConfigFlowResult": dict,
+        "SOURCE_IMPORT": "import",
+    },
+)
+create_mock_module(
+    "homeassistant.exceptions",
+    {
+        "ConfigEntryAuthFailed": ConfigEntryAuthFailed,
+        "HomeAssistantError": HomeAssistantError,
+    },
+)
+const_mock = create_mock_module(
+    "homeassistant.const",
+    {
+        "CONF_HOST": "host",
+        "CONF_PASSWORD": "password",
+        "Platform": MagicMock(
+            BINARY_SENSOR="binary_sensor",
+            BUTTON="button",
+            DEVICE_TRACKER="device_tracker",
+            IMAGE="image",
+            SENSOR="sensor",
+            SWITCH="switch",
+            UPDATE="update",
+        ),
+    },
+)
+
 # Mock other essential modules
 essential_modules = [
-    "homeassistant.config_entries",
-    "homeassistant.const",
-    "homeassistant.exceptions",
+    "homeassistant.components.frontend",
+    "homeassistant.components.panel_custom",
     "homeassistant.helpers",
     "homeassistant.helpers.device_registry",
     "homeassistant.helpers.entity_platform",
@@ -200,11 +315,12 @@ essential_modules = [
     "homeassistant.helpers.config_validation",
     "homeassistant.helpers.service",
     "homeassistant.helpers.issue_registry",
+    "homeassistant.helpers.selector",
     "homeassistant.util",
     "homeassistant.util.hass_dict",
 ]
 
-create_mock_module(
+dr_mock = create_mock_module(
     "homeassistant.helpers.device_registry",
     {
         "DeviceInfo": dict,
@@ -220,9 +336,29 @@ for mod in essential_modules:
         m.__path__ = []
         sys.modules[mod] = m
 
+sys.modules["homeassistant.helpers"].device_registry = dr_mock
+
 # homeassistant.core.callback should be a pass-through decorator
-core_mock = create_mock_module("homeassistant.core", {})
+core_mock = create_mock_module(
+    "homeassistant.core",
+    {
+        "SupportsResponse": MagicMock(ONLY="only"),
+    },
+)
 core_mock.callback = lambda x: x
+
+ha_root.config_entries = sys.modules["homeassistant.config_entries"]
+ha_root.exceptions = sys.modules["homeassistant.exceptions"]
+ha_root.const = sys.modules["homeassistant.const"]
+ha_root.helpers = sys.modules["homeassistant.helpers"]
+ha_root.components = sys.modules["homeassistant.components"]
+ha_root.core = core_mock
+
+try:
+    import faserf_ha_templates.panel_loader  # noqa: F401
+except ImportError:
+    create_mock_module("faserf_ha_templates", {})
+    create_mock_module("faserf_ha_templates.panel_loader", {})
 
 
 @pytest.fixture
