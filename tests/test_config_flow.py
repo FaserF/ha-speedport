@@ -53,19 +53,33 @@ async def test_user_flow_discovery_and_errors(hass):
     mock_client = AsyncMock()
     mock_client.login.side_effect = SpeedportAuthError("bad pw")
     with (
-        patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
-        patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
+        patch(
+            "custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"
+        ),
+        patch(
+            "custom_components.speedport.config_flow.SpeedportClient",
+            return_value=mock_client,
+        ),
     ):
-        res_auth = await flow.async_step_user({CONF_HOST: "192.0.2.1/", CONF_PASSWORD: "wrong"})
+        res_auth = await flow.async_step_user(
+            {CONF_HOST: "192.0.2.1/", CONF_PASSWORD: "wrong"}
+        )
     assert res_auth["errors"] == {"base": "invalid_auth"}
 
     # Connection error
     mock_client.login.side_effect = SpeedportConnectionError("timeout")
     with (
-        patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
-        patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
+        patch(
+            "custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"
+        ),
+        patch(
+            "custom_components.speedport.config_flow.SpeedportClient",
+            return_value=mock_client,
+        ),
     ):
-        res_conn = await flow.async_step_user({CONF_HOST: "http://192.0.2.1:8080", CONF_PASSWORD: "pw"})
+        res_conn = await flow.async_step_user(
+            {CONF_HOST: "http://192.0.2.1:8080", CONF_PASSWORD: "pw"}
+        )
     assert res_conn["errors"] == {"base": "cannot_connect"}
 
 
@@ -75,12 +89,23 @@ async def test_user_flow_success_and_discovery_steps(hass):
     flow = _make_flow(hass)
     mock_client = AsyncMock()
     mock_client.use_https = True
-    mock_client.get_all_data.return_value = SpeedportData(device_name="Speedport Smart 4")
+    mock_client.get_all_data.return_value = SpeedportData(
+        device_name="Speedport Smart 4"
+    )
 
     with (
-        patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
-        patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
-        patch.object(flow, "async_finish_with_privacy", new=AsyncMock(return_value={"type": "create_entry"})) as finish,
+        patch(
+            "custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"
+        ),
+        patch(
+            "custom_components.speedport.config_flow.SpeedportClient",
+            return_value=mock_client,
+        ),
+        patch.object(
+            flow,
+            "async_finish_with_privacy",
+            new=AsyncMock(return_value={"type": "create_entry"}),
+        ) as finish,
     ):
         res = await flow.async_step_user(
             {CONF_HOST: "https://speedport.ip:8443", CONF_PASSWORD: "secret"}
@@ -88,7 +113,11 @@ async def test_user_flow_success_and_discovery_steps(hass):
     assert res == {"type": "create_entry"}
     finish.assert_awaited_once_with(
         title="Speedport Smart 4",
-        data={CONF_HOST: "speedport.ip:8443", CONF_PASSWORD: "secret", CONF_USE_HTTPS: True},
+        data={
+            CONF_HOST: "speedport.ip:8443",
+            CONF_PASSWORD: "secret",
+            CONF_USE_HTTPS: True,
+        },
     )
 
     dhcp_res = await flow.async_step_dhcp(SimpleNamespace(ip="192.0.2.5"))
@@ -107,7 +136,11 @@ async def test_reconfigure_and_reauth_and_options_flow(hass):
     """Test reconfigure, reauth, and options flows."""
     entry = MagicMock()
     entry.data = {CONF_HOST: "192.0.2.1", CONF_PASSWORD: "old", CONF_USE_HTTPS: False}
-    entry.options = {CONF_UPDATE_INTERVAL: 60, CONF_ENABLE_DEVICE_TRACKER: True, CONF_LOGOUT_AFTER_FETCH: False}
+    entry.options = {
+        CONF_UPDATE_INTERVAL: 60,
+        CONF_ENABLE_DEVICE_TRACKER: True,
+        CONF_LOGOUT_AFTER_FETCH: False,
+    }
 
     flow = _make_flow(hass)
     flow._get_reconfigure_entry = MagicMock(return_value=entry)
@@ -126,14 +159,25 @@ async def test_reconfigure_and_reauth_and_options_flow(hass):
         None,
     ]
     with (
-        patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
-        patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
+        patch(
+            "custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"
+        ),
+        patch(
+            "custom_components.speedport.config_flow.SpeedportClient",
+            return_value=mock_client,
+        ),
     ):
-        r1 = await flow.async_step_reconfigure({CONF_HOST: "https://192.0.2.2:8443", CONF_PASSWORD: "bad"})
+        r1 = await flow.async_step_reconfigure(
+            {CONF_HOST: "https://192.0.2.2:8443", CONF_PASSWORD: "bad"}
+        )
         assert r1["errors"] == {"base": "invalid_auth"}
-        r2 = await flow.async_step_reconfigure({CONF_HOST: "192.0.2.2/", CONF_PASSWORD: "bad"})
+        r2 = await flow.async_step_reconfigure(
+            {CONF_HOST: "192.0.2.2/", CONF_PASSWORD: "bad"}
+        )
         assert r2["errors"] == {"base": "cannot_connect"}
-        r3 = await flow.async_step_reconfigure({CONF_HOST: "192.0.2.2", CONF_PASSWORD: "new"})
+        r3 = await flow.async_step_reconfigure(
+            {CONF_HOST: "192.0.2.2", CONF_PASSWORD: "new"}
+        )
         assert r3["type"] == "abort"
         assert r3["data"][CONF_HOST] == "192.0.2.2"
         assert r3["data"][CONF_PASSWORD] == "new"
@@ -148,8 +192,13 @@ async def test_reconfigure_and_reauth_and_options_flow(hass):
         None,
     ]
     with (
-        patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
-        patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
+        patch(
+            "custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"
+        ),
+        patch(
+            "custom_components.speedport.config_flow.SpeedportClient",
+            return_value=mock_client,
+        ),
     ):
         a1 = await flow.async_step_reauth_confirm({CONF_PASSWORD: "bad"})
         assert a1["errors"] == {"base": "invalid_auth"}
@@ -168,4 +217,8 @@ async def test_reconfigure_and_reauth_and_options_flow(hass):
     assert opt_form["step_id"] == "init"
 
     opt_saved = await opt_flow.async_step_init({CONF_UPDATE_INTERVAL: 120})
-    assert opt_saved == {"type": "create_entry", "title": "", "data": {CONF_UPDATE_INTERVAL: 120}}
+    assert opt_saved == {
+        "type": "create_entry",
+        "title": "",
+        "data": {CONF_UPDATE_INTERVAL: 120},
+    }

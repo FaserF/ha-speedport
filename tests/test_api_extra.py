@@ -136,7 +136,9 @@ async def test_client_totr64_and_wifi_update_retries():
 
     # ClientConnectorError disables ToTR64
     client._totr64_backoff_until = 0.0
-    session.post = MagicMock(side_effect=aiohttp.ClientConnectorError(MagicMock(), OSError("refused")))
+    session.post = MagicMock(
+        side_effect=aiohttp.ClientConnectorError(MagicMock(), OSError("refused"))
+    )
     assert await client._get_totr64_stats() == {}
     assert client._totr64_enabled is False
 
@@ -148,8 +150,12 @@ async def test_client_totr64_and_wifi_update_retries():
     # Update info and install_update
     client._logged_in = True
     with (
-        patch.object(client, "_post_json", new=AsyncMock(return_value={"status": "ok"})) as post_j,
-        patch.object(client, "_get_json", new=AsyncMock(return_value={"status": "up_to_date"})),
+        patch.object(
+            client, "_post_json", new=AsyncMock(return_value={"status": "ok"})
+        ) as post_j,
+        patch.object(
+            client, "_get_json", new=AsyncMock(return_value={"status": "up_to_date"})
+        ),
     ):
         assert await client.get_update_info(check=True) == {"status": "up_to_date"}
         assert await client.install_update() is True
@@ -157,7 +163,9 @@ async def test_client_totr64_and_wifi_update_retries():
 
     # _post_with_retry re-login on empty response
     with (
-        patch.object(client, "_post_json", new=AsyncMock(side_effect=[{}, {"status": "ok"}])),
+        patch.object(
+            client, "_post_json", new=AsyncMock(side_effect=[{}, {"status": "ok"}])
+        ),
         patch.object(client, "login", new=AsyncMock()) as mock_login,
     ):
         assert await client.reconnect() is True
@@ -167,7 +175,9 @@ async def test_client_totr64_and_wifi_update_retries():
     client._logged_in = True
     with (
         patch.object(client, "_post_json", new=AsyncMock(return_value={})),
-        patch.object(client, "_set_module_state", new=AsyncMock(return_value=True)) as set_mod,
+        patch.object(
+            client, "_set_module_state", new=AsyncMock(return_value=True)
+        ) as set_mod,
     ):
         assert await client.set_wifi_guest(True) is True
         assert await client.set_wifi_office(False) is True
@@ -193,14 +203,28 @@ async def test_xmo_client_errors_logout_reboot_and_build_data():
     with pytest.raises(SpeedportConnectionError):
         xmo._check_response({})
     with pytest.raises(SpeedportConnectionError):
-        xmo._check_response({"reply": {"error": {"description": "XMO_REQUEST_ACTION_ERR"}, "actions": "bad"}})
+        xmo._check_response(
+            {
+                "reply": {
+                    "error": {"description": "XMO_REQUEST_ACTION_ERR"},
+                    "actions": "bad",
+                }
+            }
+        )
 
     # Logout when not logged in is a no-op; when logged in calls _request
     await xmo.logout()
     xmo._session_id = 5
     session.post = MagicMock(
         return_value=_resp_ctx(
-            json.dumps({"reply": {"error": {"description": "XMO_REQUEST_NO_ERR"}, "actions": []}})
+            json.dumps(
+                {
+                    "reply": {
+                        "error": {"description": "XMO_REQUEST_NO_ERR"},
+                        "actions": [],
+                    }
+                }
+            )
         )
     )
     assert await xmo.reboot() is True
@@ -216,7 +240,11 @@ async def test_xmo_client_errors_logout_reboot_and_build_data():
     with pytest.raises(SpeedportConnectionError):
         build_sagemcom_data({}, {})
     built = build_sagemcom_data(
-        {"model_name": "Speedport Pro Plus", "wlan_24_enabled": "1", "wlan_5_enabled": "0"},
+        {
+            "model_name": "Speedport Pro Plus",
+            "wlan_24_enabled": "1",
+            "wlan_5_enabled": "0",
+        },
         {"hosts": {"PhysAddress": "02:00:00:00:00:01", "Active": "1"}},
     )
     assert built.device_name == "Speedport Pro Plus"

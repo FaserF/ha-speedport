@@ -240,8 +240,15 @@ class _MockConfigFlow:
     def async_abort(self, **kwargs: Any) -> dict[str, Any]:
         return {"type": "abort", **kwargs}
 
-    def async_update_reload_and_abort(self, entry: Any, **kwargs: Any) -> dict[str, Any]:
-        return {"type": "abort", "reason": "reconfigure_successful", "entry": entry, **kwargs}
+    def async_update_reload_and_abort(
+        self, entry: Any, **kwargs: Any
+    ) -> dict[str, Any]:
+        return {
+            "type": "abort",
+            "reason": "reconfigure_successful",
+            "entry": entry,
+            **kwargs,
+        }
 
 
 class _MockOptionsFlow:

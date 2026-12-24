@@ -41,7 +41,9 @@ async def test_async_setup_and_entry_lifecycle(hass):
     entry.data = {"host": "192.0.2.1", "password": "secret", "use_https": False}
     entry.options = {}
     scheduled_coros = []
-    entry.async_create_background_task = lambda _hass, coro, _name: scheduled_coros.append(coro)
+    entry.async_create_background_task = lambda _hass, coro, _name: (
+        scheduled_coros.append(coro)
+    )
     entry.async_on_unload = MagicMock()
     entry.async_start_reauth = MagicMock()
 
@@ -74,15 +76,25 @@ async def test_async_setup_and_entry_lifecycle(hass):
         inet_uptime="2026-01-01 12:00:00",
         use_wlan=True,
         wlan_guest_active=False,
-        devices=[WlanDevice(mac="02:00:00:00:00:01", hostname="Phone", ip="192.0.2.10", type="wlan")],
+        devices=[
+            WlanDevice(
+                mac="02:00:00:00:00:01", hostname="Phone", ip="192.0.2.10", type="wlan"
+            )
+        ],
         raw={"device_name": "Speedport Smart 4", "password": "hidden"},
     )
 
     with (
         patch("custom_components.speedport.aiohttp_client.async_create_clientsession"),
         patch("custom_components.speedport.SpeedportClient", return_value=mock_client),
-        patch("custom_components.speedport.SpeedportDataCoordinator", return_value=mock_coord),
-        patch("custom_components.speedport.async_register_admin_service", side_effect=_capture_admin),
+        patch(
+            "custom_components.speedport.SpeedportDataCoordinator",
+            return_value=mock_coord,
+        ),
+        patch(
+            "custom_components.speedport.async_register_admin_service",
+            side_effect=_capture_admin,
+        ),
     ):
         assert await async_setup_entry(hass, entry) is True
 
@@ -118,20 +130,32 @@ async def test_async_setup_and_entry_lifecycle(hass):
     assert "Phone" in report_resp["report"]
 
     # Service validation errors: missing entry_id with multiple entries, unknown entry_id, no coordinator.data
-    hass.data[DOMAIN]["entry_2"] = {DATA_CLIENT: AsyncMock(), DATA_COORDINATOR: MagicMock(data=None)}
+    hass.data[DOMAIN]["entry_2"] = {
+        DATA_CLIENT: AsyncMock(),
+        DATA_COORDINATOR: MagicMock(data=None),
+    }
     with pytest.raises(vol.Invalid):
         await registered_services[SERVICE_GET_RAW_DATA](call_no_id)
     with pytest.raises(vol.Invalid):
         await registered_services[SERVICE_GENERATE_REPORT](call_no_id)
     with pytest.raises(vol.Invalid):
-        await registered_services[SERVICE_GET_RAW_DATA](MagicMock(data={"entry_id": "missing"}))
+        await registered_services[SERVICE_GET_RAW_DATA](
+            MagicMock(data={"entry_id": "missing"})
+        )
     with pytest.raises(vol.Invalid):
-        await registered_services[SERVICE_GENERATE_REPORT](MagicMock(data={"entry_id": "missing"}))
+        await registered_services[SERVICE_GENERATE_REPORT](
+            MagicMock(data={"entry_id": "missing"})
+        )
 
-    assert await registered_services[SERVICE_GET_RAW_DATA](MagicMock(data={"entry_id": "entry_2"})) == {}
-    assert await registered_services[SERVICE_GENERATE_REPORT](MagicMock(data={"entry_id": "entry_2"})) == {
-        "report": "No data available"
-    }
+    assert (
+        await registered_services[SERVICE_GET_RAW_DATA](
+            MagicMock(data={"entry_id": "entry_2"})
+        )
+        == {}
+    )
+    assert await registered_services[SERVICE_GENERATE_REPORT](
+        MagicMock(data={"entry_id": "entry_2"})
+    ) == {"report": "No data available"}
 
     # Update listener
     await _async_update_listener(hass, entry)

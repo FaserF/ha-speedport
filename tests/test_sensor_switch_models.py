@@ -80,7 +80,12 @@ async def test_sensor_lte_filter_mesh_and_attributes(hass: HomeAssistant):
         dsl_downstream=100000,
         devices=[mesh, client_dev],
         calls=[
-            {"date": "2026-01-01", "number": "0171123456", "name": "Alice", "type": "missed"}
+            {
+                "date": "2026-01-01",
+                "number": "0171123456",
+                "name": "Alice",
+                "type": "missed",
+            }
         ],
         raw={"model_name": "W 724V Typ B", "dns_v4": ""},
     )
@@ -102,13 +107,17 @@ async def test_sensor_lte_filter_mesh_and_attributes(hass: HomeAssistant):
     assert "lte_signal" not in keys
 
     # Check computed and numeric sensors
-    dev_count = next(s for s in base if s.entity_description.key == "connected_devices_count")
+    dev_count = next(
+        s for s in base if s.entity_description.key == "connected_devices_count"
+    )
     assert dev_count.native_value == 2
     assert len(dev_count.extra_state_attributes["devices"]) == 2
 
     calls = next(s for s in base if s.entity_description.key == "calls")
     assert calls.native_value == 1
-    assert calls.extra_state_attributes["calls"] == [{"date": "2026-01-01", "type": "missed"}]
+    assert calls.extra_state_attributes["calls"] == [
+        {"date": "2026-01-01", "type": "missed"}
+    ]
 
     router_state = next(s for s in base if s.entity_description.key == "router_state")
     assert router_state.extra_state_attributes["model_name"] == "W 724V Typ B"
