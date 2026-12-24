@@ -19,7 +19,7 @@ from custom_components.speedport.const import DATA_CLIENT, DATA_COORDINATOR, DOM
 async def test_button_setup_and_press(hass: HomeAssistant):
     """Test button platform setup and pressing every button."""
     entry = MagicMock(entry_id="test_entry")
-    entry.data = {"host": "192.168.178.1"}
+    entry.data = {"host": "192.0.2.1"}
 
     coordinator = MagicMock()
     coordinator.config_entry = entry

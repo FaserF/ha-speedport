@@ -19,7 +19,7 @@ from custom_components.speedport.api import (
 from custom_components.speedport.xmo import SagemcomXmoClient, build_sagemcom_data
 
 
-def _resp_ctx(text="", status=200, url="http://192.168.2.1/"):
+def _resp_ctx(text="", status=200, url="http://192.0.2.1/"):
     resp = MagicMock()
     resp.status = status
     resp.url = url
@@ -70,7 +70,7 @@ async def test_client_sagemcom_actions_and_xmo_detection():
             'GUI_ACTIVATE_SHA512ENCODE_OPT: 1, GUI_PASSWORD_SALT: "", XMO_REMOTE_HOST: ""'
         )
     )
-    client = SpeedportClient("https://192.168.2.1", "secret", session)
+    client = SpeedportClient("https://192.0.2.1", "secret", session)
     assert client.use_https is True
     assert await client._uses_sagemcom_xmo() is True
 
@@ -114,7 +114,7 @@ async def test_client_totr64_and_wifi_update_retries():
     """Test ToTR64 SOAP fault 9801, ClientConnectorError, IPv4/IPv6/DNS parsing, and retries."""
     session = MagicMock()
     session.cookie_jar = MagicMock()
-    client = SpeedportClient("192.168.2.1", "pw", session)
+    client = SpeedportClient("192.0.2.1", "pw", session)
 
     soap_ok = (
         "<Name>BytesReceived</Name><Value>1000</Value>"

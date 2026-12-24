@@ -38,7 +38,7 @@ async def test_async_setup_and_entry_lifecycle(hass):
     assert await async_setup(hass, {}) is True
 
     entry = MagicMock(entry_id="entry_1")
-    entry.data = {"host": "192.168.178.1", "password": "secret", "use_https": False}
+    entry.data = {"host": "192.0.2.1", "password": "secret", "use_https": False}
     entry.options = {}
     scheduled_coros = []
     entry.async_create_background_task = lambda _hass, coro, _name: scheduled_coros.append(coro)
@@ -74,7 +74,7 @@ async def test_async_setup_and_entry_lifecycle(hass):
         inet_uptime="2026-01-01 12:00:00",
         use_wlan=True,
         wlan_guest_active=False,
-        devices=[WlanDevice(mac="aa:bb:cc:dd:ee:01", hostname="Phone", ip="192.168.2.10", type="wlan")],
+        devices=[WlanDevice(mac="02:00:00:00:00:01", hostname="Phone", ip="192.0.2.10", type="wlan")],
         raw={"device_name": "Speedport Smart 4", "password": "hidden"},
     )
 
@@ -151,7 +151,7 @@ async def test_async_setup_and_entry_lifecycle(hass):
 async def test_initial_sync_auth_and_connection_errors(hass):
     """Test _async_initial_sync handles auth failure (starts reauth) and connection failure."""
     entry = MagicMock(entry_id="entry_err")
-    entry.data = {"host": "192.168.178.1", "password": "bad"}
+    entry.data = {"host": "192.0.2.1", "password": "bad"}
     scheduled = []
     entry.async_create_background_task = lambda _h, coro, _n: scheduled.append(coro)
     entry.async_start_reauth = MagicMock()

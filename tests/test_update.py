@@ -17,7 +17,7 @@ from custom_components.speedport.update import SpeedportUpdateEntity, async_setu
 async def test_update_entity_and_base_entity(hass: HomeAssistant):
     """Test SpeedportUpdateEntity lifecycle, properties, install, and SpeedportEntity."""
     entry = MagicMock(entry_id="test_entry")
-    entry.data = {"host": "192.168.178.1"}
+    entry.data = {"host": "192.0.2.1"}
 
     coordinator = MagicMock()
     coordinator.config_entry = entry

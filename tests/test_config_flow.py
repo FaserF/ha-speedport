@@ -38,11 +38,11 @@ async def test_user_flow_discovery_and_errors(hass):
     with (
         patch(
             "custom_components.speedport.config_flow.async_get_lan_gateways",
-            new=AsyncMock(return_value=["192.168.2.1"]),
+            new=AsyncMock(return_value=["192.0.2.1"]),
         ),
         patch(
             "custom_components.speedport.config_flow.probe_candidate_hosts",
-            new=AsyncMock(return_value="192.168.2.1"),
+            new=AsyncMock(return_value="192.0.2.1"),
         ),
     ):
         res = await flow.async_step_user(None)
@@ -56,7 +56,7 @@ async def test_user_flow_discovery_and_errors(hass):
         patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
         patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
     ):
-        res_auth = await flow.async_step_user({CONF_HOST: "192.168.2.1/", CONF_PASSWORD: "wrong"})
+        res_auth = await flow.async_step_user({CONF_HOST: "192.0.2.1/", CONF_PASSWORD: "wrong"})
     assert res_auth["errors"] == {"base": "invalid_auth"}
 
     # Connection error
@@ -65,7 +65,7 @@ async def test_user_flow_discovery_and_errors(hass):
         patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
         patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
     ):
-        res_conn = await flow.async_step_user({CONF_HOST: "http://192.168.2.1:8080", CONF_PASSWORD: "pw"})
+        res_conn = await flow.async_step_user({CONF_HOST: "http://192.0.2.1:8080", CONF_PASSWORD: "pw"})
     assert res_conn["errors"] == {"base": "cannot_connect"}
 
 
@@ -91,22 +91,22 @@ async def test_user_flow_success_and_discovery_steps(hass):
         data={CONF_HOST: "speedport.ip:8443", CONF_PASSWORD: "secret", CONF_USE_HTTPS: True},
     )
 
-    dhcp_res = await flow.async_step_dhcp(SimpleNamespace(ip="192.168.2.5"))
+    dhcp_res = await flow.async_step_dhcp(SimpleNamespace(ip="192.0.2.5"))
     assert dhcp_res["type"] == "form"
-    assert flow._unique_id == "192.168.2.5"
+    assert flow._unique_id == "192.0.2.5"
 
     ssdp_res = await flow.async_step_ssdp(
-        SimpleNamespace(ssdp_location="http://192.168.2.6:49000/desc.xml")
+        SimpleNamespace(ssdp_location="http://192.0.2.6:49000/desc.xml")
     )
     assert ssdp_res["type"] == "form"
-    assert flow._unique_id == "192.168.2.6"
+    assert flow._unique_id == "192.0.2.6"
 
 
 @pytest.mark.asyncio
 async def test_reconfigure_and_reauth_and_options_flow(hass):
     """Test reconfigure, reauth, and options flows."""
     entry = MagicMock()
-    entry.data = {CONF_HOST: "192.168.2.1", CONF_PASSWORD: "old", CONF_USE_HTTPS: False}
+    entry.data = {CONF_HOST: "192.0.2.1", CONF_PASSWORD: "old", CONF_USE_HTTPS: False}
     entry.options = {CONF_UPDATE_INTERVAL: 60, CONF_ENABLE_DEVICE_TRACKER: True, CONF_LOGOUT_AFTER_FETCH: False}
 
     flow = _make_flow(hass)
@@ -129,13 +129,13 @@ async def test_reconfigure_and_reauth_and_options_flow(hass):
         patch("custom_components.speedport.config_flow.aiohttp_client.async_create_clientsession"),
         patch("custom_components.speedport.config_flow.SpeedportClient", return_value=mock_client),
     ):
-        r1 = await flow.async_step_reconfigure({CONF_HOST: "https://192.168.2.2:8443", CONF_PASSWORD: "bad"})
+        r1 = await flow.async_step_reconfigure({CONF_HOST: "https://192.0.2.2:8443", CONF_PASSWORD: "bad"})
         assert r1["errors"] == {"base": "invalid_auth"}
-        r2 = await flow.async_step_reconfigure({CONF_HOST: "192.168.2.2/", CONF_PASSWORD: "bad"})
+        r2 = await flow.async_step_reconfigure({CONF_HOST: "192.0.2.2/", CONF_PASSWORD: "bad"})
         assert r2["errors"] == {"base": "cannot_connect"}
-        r3 = await flow.async_step_reconfigure({CONF_HOST: "192.168.2.2", CONF_PASSWORD: "new"})
+        r3 = await flow.async_step_reconfigure({CONF_HOST: "192.0.2.2", CONF_PASSWORD: "new"})
         assert r3["type"] == "abort"
-        assert r3["data"][CONF_HOST] == "192.168.2.2"
+        assert r3["data"][CONF_HOST] == "192.0.2.2"
         assert r3["data"][CONF_PASSWORD] == "new"
 
     # Reauth initial + errors + success

@@ -23,7 +23,7 @@ from custom_components.speedport.models import SpeedportData, WlanDevice
 
 def _make_coordinator(hass, options=None, data=None):
     entry = MagicMock(entry_id="entry_1")
-    entry.data = data or {"host": "192.168.178.1"}
+    entry.data = data or {"host": "192.0.2.1"}
     entry.options = options or {}
     client = AsyncMock()
     return SpeedportDataCoordinator(hass, entry, client), entry, client
@@ -38,7 +38,7 @@ async def test_coordinator_update_success_events_and_logout(hass):
     )
     coordinator.data = SpeedportData(
         public_ip_v4="1.1.1.1",
-        devices=[WlanDevice(mac="AA:BB:CC:DD:EE:01", hostname="OldDev")],
+        devices=[WlanDevice(mac="02:00:00:00:00:01", hostname="OldDev")],
     )
     coordinator._last_update_check = 0.0  # force remote check=True
 
@@ -48,8 +48,8 @@ async def test_coordinator_update_success_events_and_logout(hass):
         serial_number="SN123",
         public_ip_v4="2.2.2.2",
         devices=[
-            WlanDevice(mac="AA:BB:CC:DD:EE:01", hostname="OldDev"),
-            WlanDevice(mac="AA:BB:CC:DD:EE:02", hostname="NewDev", ip="192.168.2.50"),
+            WlanDevice(mac="02:00:00:00:00:01", hostname="OldDev"),
+            WlanDevice(mac="02:00:00:00:00:02", hostname="NewDev", ip="192.0.2.50"),
         ],
     )
     client.get_all_data.return_value = new_data

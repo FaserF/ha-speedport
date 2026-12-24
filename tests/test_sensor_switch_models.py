@@ -31,7 +31,7 @@ def test_models_mac_and_from_dict():
         {
             "mdevice_mac": "11-22-33-44-55-66",
             "mdevice_name": "LivingRoom",
-            "mdevice_ipv4": "192.168.2.30",
+            "mdevice_ipv4": "192.0.2.30",
             "mdevice_connected": "1",
             "mdevice_downspeed": "50000000",
             "mdevice_upspeed": "25000000",
@@ -53,22 +53,22 @@ def test_models_mac_and_from_dict():
 async def test_sensor_lte_filter_mesh_and_attributes(hass: HomeAssistant):
     """Test sensor LTE filtering, mesh node sensors, computed values, and attributes."""
     entry = MagicMock(entry_id="test_entry")
-    entry.data = {"host": "192.168.2.1"}
+    entry.data = {"host": "192.0.2.1"}
     entry.async_on_unload = MagicMock()
 
     mesh = WlanDevice(
-        mac="AA:BB:CC:DD:EE:10",
+        mac="02:00:00:00:00:10",
         hostname="MeshBox",
-        ip="192.168.2.50",
+        ip="192.0.2.50",
         type="2",
         connected=True,
         downspeed="120000000",
         upspeed="45000000",
     )
     client_dev = WlanDevice(
-        mac="AA:BB:CC:DD:EE:11",
+        mac="02:00:00:00:00:11",
         hostname="Phone",
-        ip="192.168.2.51",
+        ip="192.0.2.51",
         type="wlan",
         connected=True,
     )
@@ -142,7 +142,7 @@ async def test_sensor_lte_filter_mesh_and_attributes(hass: HomeAssistant):
     assert router_state.native_value is None
     assert router_state.extra_state_attributes == {}
     assert down_s.native_value is None
-    orphan_mesh = SpeedportMeshNodeSensor(coordinator, "ff:ff:ff:ff:ff:ff", "downspeed")
+    orphan_mesh = SpeedportMeshNodeSensor(coordinator, "02:00:00:00:00:ff", "downspeed")
     assert orphan_mesh.native_value is None
 
     # Verify SENSORS still intact

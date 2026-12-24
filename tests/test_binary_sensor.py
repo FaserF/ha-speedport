@@ -21,18 +21,18 @@ from custom_components.speedport.models import SpeedportData, WlanDevice
 async def test_binary_sensor_setup_filters_lte_and_adds_mesh(hass: HomeAssistant):
     """Test binary sensor setup filters LTE tunnels when use_lte is False and tracks mesh nodes."""
     entry = MagicMock(entry_id="test_entry")
-    entry.data = {"host": "192.168.178.1"}
+    entry.data = {"host": "192.0.2.1"}
     unloads: list = []
     entry.async_on_unload = lambda cb: unloads.append(cb)
 
     mesh_dev = WlanDevice(
-        mac="AA:BB:CC:DD:EE:01",
+        mac="02:00:00:00:00:01",
         hostname="SpeedHomeWiFi",
         type="2",
         connected=True,
     )
     slave_dev = WlanDevice(
-        mac="AA:BB:CC:DD:EE:02",
+        mac="02:00:00:00:00:02",
         hostname="",
         type="1",
         slave="1",
@@ -89,7 +89,7 @@ async def test_binary_sensor_setup_filters_lte_and_adds_mesh(hass: HomeAssistant
         cb()
 
     assert len(added_batches) == 3
-    assert added_batches[2][0].name == "aa:bb:cc:dd:ee:02 Online Status"
+    assert added_batches[2][0].name == "02:00:00:00:00:02 Online Status"
     assert added_batches[2][0].is_on is False
 
 
@@ -104,7 +104,7 @@ def test_binary_sensor_edge_cases():
     sensor = SpeedportBinarySensor(coordinator, desc)
     assert sensor.is_on is None
 
-    mesh = SpeedportMeshNodeBinarySensor(coordinator, "AA:BB:CC:DD:EE:03")
+    mesh = SpeedportMeshNodeBinarySensor(coordinator, "02:00:00:00:00:03")
     assert mesh.is_on is False
 
     coordinator.data = SpeedportData(raw={})
@@ -116,7 +116,7 @@ def test_binary_sensor_edge_cases():
 async def test_binary_sensor_lte_enabled_includes_tunnels(hass: HomeAssistant):
     """Test tunnel binary sensors are created when use_lte is True."""
     entry = MagicMock(entry_id="lte_entry")
-    entry.data = {"host": "192.168.178.1"}
+    entry.data = {"host": "192.0.2.1"}
     entry.async_on_unload = MagicMock()
 
     coordinator = MagicMock()

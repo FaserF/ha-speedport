@@ -40,6 +40,7 @@ Mandatory operational guidelines and standards for AI coding agents (Antigravity
 * **No Personal Domain Exposure:** Do NOT insert links to `fabiseitz.de` or internal Tailscale endpoints in public repositories or PR reviews.
 * **Bot Verification Link:** Reference the official GitHub App for information on automated agent actions:
   [Hermes Agent GitHub App](https://github.com/apps/faserf-hermes-agent)
+
 ---
 
 <!-- faserf-agents-tooling-v10 -->
