@@ -1,0 +1,41 @@
+{
+  "entity": {
+    "binary_sensor": {
+      "online": {
+        "default": "mdi:wan",
+        "state": {
+          "off": "mdi:lan-disconnect"
+        }
+      },
+      "dsl_link": {
+        "default": "mdi:router-network",
+        "state": {
+          "off": "mdi:router-network-wireless"
+        }
+      },
+      "use_wlan": {
+        "default": "mdi:wifi",
+        "state": {
+          "off": "mdi:wifi-off"
+        }
+      }
+    }
+  },
+  "services": {
+    "reboot": {
+      "service": "mdi:restart"
+    },
+    "reconnect": {
+      "service": "mdi:connection"
+    },
+    "wps_on": {
+      "service": "mdi:wifi-sync"
+    },
+    "get_raw_data": {
+      "service": "mdi:code-json"
+    },
+    "generate_report": {
+      "service": "mdi:file-document-outline"
+    }
+  }
+}

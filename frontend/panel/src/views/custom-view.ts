@@ -1,17 +1,33 @@
 import { html, type TemplateResult } from "lit";
 import {
+  type AsyncViewState,
   type AutoOverviewState,
   type HaRepoMeta,
   type OverviewHassApi,
+  fmtValue,
+  renderAsyncView,
   renderEmptyState,
   renderHeroCard,
   renderStatusPill,
 } from "@faserf/ha-ui";
 import { getStrings, resolvePanelLang } from "../i18n";
 
+function buildViewState(overview?: AutoOverviewState): AsyncViewState<AutoOverviewState> {
+  if (overview?.loading && !overview.entities.length) return { status: "loading" };
+  if (overview?.error) return { status: "error", error: overview.error, message: overview.error };
+  const data: AutoOverviewState = overview ?? {
+    entities: [],
+    devices: {},
+    query: "",
+    platformFilter: "all",
+    expandedEntityIds: {},
+  };
+  return { status: "data", data };
+}
+
 /**
- * Speedport Router Details view — mirrors ha-openwrt solid-surface cards
- * and surfaces live router metadata & telemetry from HA entities.
+ * Speedport Router Details view — preserves rich router metadata & live telemetry
+ * using @faserf/ha-ui v10 renderAsyncView, fmtValue, and shared ha-std-* tokens.
  */
 export function renderCustomView(
   meta: HaRepoMeta,
@@ -19,49 +35,50 @@ export function renderCustomView(
   overview?: AutoOverviewState,
 ): TemplateResult {
   const t = getStrings(resolvePanelLang(hass));
-  const devices = Object.values(overview?.devices ?? {});
-  const primaryDev = devices[0];
-  const sensors = (overview?.entities ?? []).filter(
-    (e) => e.entity_id.startsWith("sensor.") || e.entity_id.startsWith("binary_sensor."),
-  );
+  const rendered = renderAsyncView(buildViewState(overview), {
+    renderData: (data) => {
+      const devices = Object.values(data.devices ?? {});
+      const primaryDev = devices[0];
+      const sensors = (data.entities ?? []).filter(
+        (e) => e.entity_id.startsWith("sensor.") || e.entity_id.startsWith("binary_sensor."),
+      );
 
-  return html`
-    <div class="ha-tab-enter" style="display:flex;flex-direction:column;gap:12px">
-      ${renderHeroCard({
-        eyebrow: meta.domain,
-        value: primaryDev?.name_by_user || primaryDev?.name || t.detailsTitle,
-        subtitle: [primaryDev?.manufacturer || "Telekom", primaryDev?.model, primaryDev?.sw_version]
-          .filter(Boolean)
-          .join(" · "),
-        badge: renderStatusPill(`v${meta.version}`, "accent"),
-      })}
+      return html`
+        <div class="ha-tab-enter ha-std-shell">
+          ${renderHeroCard({
+            eyebrow: meta.domain,
+            value: primaryDev?.name_by_user || primaryDev?.name || t.detailsTitle,
+            subtitle: [primaryDev?.manufacturer || "Telekom", primaryDev?.model, primaryDev?.sw_version]
+              .filter(Boolean)
+              .join(" · "),
+            badge: renderStatusPill(`v${meta.version}`, "accent"),
+          })}
 
-      <div
-        style="padding:14px;border-radius:var(--faserf-radius-lg,16px);background:var(--faserf-surface,var(--surface));border:1px solid var(--faserf-border,var(--border));box-shadow:var(--faserf-shadow-1)"
-      >
-        <div class="ha-hero-eyebrow" style="margin-bottom:8px">${t.diagnostics}</div>
-        ${sensors.length === 0
-          ? renderEmptyState({ title: t.detailsTitle, subtitle: t.noDetails })
-          : html`
-              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:8px">
-                ${sensors.slice(0, 16).map((ent) => {
-                  const st = hass?.states?.[ent.entity_id];
-                  const val = st?.state;
-                  const unit = typeof st?.attributes?.unit_of_measurement === "string" ? st.attributes.unit_of_measurement : "";
-                  const label = ent.name || ent.original_name || ent.entity_id.split(".")[1];
-                  const display = val && val !== "unknown" && val !== "unavailable" ? `${val}${unit ? ` ${unit}` : ""}` : "—";
-                  return html`
-                    <div
-                      style="padding:10px 12px;border-radius:10px;background:var(--faserf-surface-2,var(--surface-2));border:1px solid var(--faserf-border,var(--border))"
-                    >
-                      <div style="font-size:0.74rem;color:var(--faserf-text-muted,var(--muted))">${label}</div>
-                      <div style="font-size:0.98rem;font-weight:700;margin-top:2px;word-break:break-word">${display}</div>
-                    </div>
-                  `;
-                })}
-              </div>
-            `}
-      </div>
-    </div>
-  `;
+          <div class="ha-std-card">
+            <div class="ha-hero-eyebrow">${t.diagnostics}</div>
+            ${sensors.length === 0
+              ? renderEmptyState({ title: t.detailsTitle, subtitle: t.noDetails })
+              : html`
+                  <div class="ha-std-kpi-grid">
+                    ${sensors.slice(0, 16).map((ent) => {
+                      const st = hass?.states?.[ent.entity_id];
+                      const val = st?.state;
+                      const unit = typeof st?.attributes?.unit_of_measurement === "string" ? st.attributes.unit_of_measurement : "";
+                      const label = ent.name || ent.original_name || ent.entity_id.split(".")[1];
+                      const display = val && val !== "unknown" && val !== "unavailable" ? `${fmtValue(val)}${unit ? ` ${unit}` : ""}` : "—";
+                      return html`
+                        <div class="ha-std-row">
+                          <span class="ha-std-kpi-label">${label}</span>
+                          <strong class="ha-std-kpi-value">${display}</strong>
+                        </div>
+                      `;
+                    })}
+                  </div>
+                `}
+          </div>
+        </div>
+      `;
+    },
+  });
+  return html`${rendered}`;
 }
