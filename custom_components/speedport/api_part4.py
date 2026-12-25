@@ -403,7 +403,9 @@ class _SpeedportClientPart4Mixin:
                         nav_headers = dict(kwargs.get("headers", {}))
                         nav_headers["Referer"] = login_page
                         nav_kwargs = {k: v for k, v in kwargs.items() if k != "headers"}
-                        nav_kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=15))
+                        nav_kwargs.setdefault(
+                            "timeout", aiohttp.ClientTimeout(total=15)
+                        )
                         async with self._session.get(
                             f"{self._base_url}/html/content/overview/index.html?lang=de",
                             headers=nav_headers,
