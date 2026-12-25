@@ -1,14 +1,14 @@
 <!-- readme:header-start -->
 <!-- ha-marketplace:exclude-start -->
 <p align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=03a9f4&height=200&section=header&text=Telekom%20Speedport&fontSize=44&fontColor=ffffff&fontAlignY=40&desc=Home%20Assistant%20integration%20for%20Telekom%20Speedport%20Modem/Router&descAlignY=68&descSize=18" alt="Telekom Speedport Banner" width="100%">
+  <img src="https://opengraph.githubassets.com/1/FaserF/ha-speedport" alt="Telekom Speedport Banner" width="100%">
 </p>
 <!-- ha-marketplace:exclude-end -->
 
 # Telekom Speedport
 
 <!-- ha-marketplace:exclude-start -->
-[![CI](https://github.com/FaserF/ha-speedport/actions/workflows/ci.yml/badge.svg)](https://github.com/FaserF/ha-speedport/actions/workflows/ci.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/FaserF/ha-speedport/ci.yml?label=CI&style=flat-square)](https://github.com/FaserF/ha-speedport/actions/workflows/ci.yml)
 [![Downloads (Current release)](https://img.shields.io/github/downloads/FaserF/ha-speedport/latest/speedport.zip?label=Downloads%20(Current%20release)&style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![GitHub Release](https://img.shields.io/github/v/release/FaserF/ha-speedport?style=flat-square)](https://github.com/FaserF/ha-speedport/releases)
 [![License](https://img.shields.io/github/license/FaserF/ha-speedport.svg?style=flat-square)](LICENSE)
@@ -21,10 +21,7 @@ Home Assistant integration for Telekom Speedport Modem/Router
 
 ## 🧭 Quick Links
 
-| | | | |
-| :--- | :--- | :--- | :--- |
-| [📖 Docs](https://faserf.github.io/ha-speedport/) | [✨ Features](#-features) | [📦 Installation](#-installation) | [🐛 Issues](https://github.com/FaserF/ha-speedport/issues) |
-| [🏠 All HA Projects](https://fabiseitz.de/ha) | [🤝 Contributing](#-contributing) | [❤️ Support](#-support-this-project) | [📄 License](#-license) |
+[📖 Docs](https://faserf.github.io/ha-speedport/) · [✨ Features](#-features) · [📦 Installation](#-installation) · [🐛 Issues](https://github.com/FaserF/ha-speedport/issues) · [🏠 All HA Projects](https://fabiseitz.de/ha) · [🤝 Contributing](#-contributing) · [❤️ Support](#-support-this-project) · [📄 License](#-license)
 <!-- readme:header-end -->
 
 <!-- readme:docs-start -->
