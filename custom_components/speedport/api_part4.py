@@ -92,11 +92,13 @@ class _SpeedportClientPart4Mixin:
             headers["Content-Type"] = "application/x-www-form-urlencoded"
 
         try:
+            req_kwargs = {k: v for k, v in kwargs.items() if k != "headers"}
+            req_kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=15))
             async with self._session.post(
                 url,
                 data=body,
                 headers=headers,
-                **{k: v for k, v in kwargs.items() if k != "headers"},
+                **req_kwargs,
             ) as resp:
                 self._maybe_upgrade_https(resp)
                 text = await resp.text(errors="replace")
@@ -238,11 +240,13 @@ class _SpeedportClientPart4Mixin:
         encrypted_body = _encode(urlencode(payload), DEFAULT_KEY)
 
         try:
+            req_kwargs = {k: v for k, v in kwargs.items() if k != "headers"}
+            req_kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=15))
             async with self._session.post(
                 f"{self._base_url}/data/Login.json",
                 data=encrypted_body,
                 headers=headers,
-                **{k: v for k, v in kwargs.items() if k != "headers"},
+                **req_kwargs,
             ) as resp:
                 self._maybe_upgrade_https(resp)
                 text = await resp.text(errors="replace")
@@ -381,11 +385,13 @@ class _SpeedportClientPart4Mixin:
 
         for body in methods:
             try:
+                req_kwargs = {k: v for k, v in kwargs.items() if k != "headers"}
+                req_kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=15))
                 async with self._session.post(
                     f"{self._base_url}/data/Login.json",
                     data=body,
                     headers=headers,
-                    **{k: v for k, v in kwargs.items() if k != "headers"},
+                    **req_kwargs,
                 ) as resp:
                     text = await resp.text(errors="replace")
                     result = _parse_response(text)
@@ -396,10 +402,12 @@ class _SpeedportClientPart4Mixin:
                         # Navigate to overview to "activate" the session
                         nav_headers = dict(kwargs.get("headers", {}))
                         nav_headers["Referer"] = login_page
+                        nav_kwargs = {k: v for k, v in kwargs.items() if k != "headers"}
+                        nav_kwargs.setdefault("timeout", aiohttp.ClientTimeout(total=15))
                         async with self._session.get(
                             f"{self._base_url}/html/content/overview/index.html?lang=de",
                             headers=nav_headers,
-                            **{k: v for k, v in kwargs.items() if k != "headers"},
+                            **nav_kwargs,
                         ):
                             pass
                         self._logged_in = True
