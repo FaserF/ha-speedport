@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from typing import Any
 
@@ -124,9 +125,10 @@ class SpeedportDeviceTracker(
     @property  # type: ignore[misc]
     def device_info(self) -> DeviceInfo:
         """Return device info with the tracked device MAC connection."""
+        short_hash = hashlib.sha256(self._mac.encode("utf-8")).hexdigest()[:6]
         return DeviceInfo(
             connections={(dr.CONNECTION_NETWORK_MAC, dr.format_mac(self._mac))},
-            name=self.hostname or f"Speedport Client {self._mac}",
+            name=self.hostname or f"Speedport Client {short_hash}",
         )
 
     @property

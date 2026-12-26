@@ -151,6 +151,7 @@ TO_REDACT: set[str] = {
     "wlan_wep_key",
     "wlan_guest_wpa_key",
 }
+ISSUE_KEYS_TO_REDACT = TO_REDACT | {"entry_title"}
 
 
 async def async_get_config_entry_diagnostics(

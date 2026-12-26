@@ -38,6 +38,7 @@ from .const import (
 )
 from .coordinator import SpeedportDataCoordinator
 from .diagnostics import TO_REDACT
+from .pii_migration import async_sanitize_entry_and_registry
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -51,6 +52,7 @@ async def async_setup(hass: HomeAssistant, config: dict[str, Any]) -> bool:
 
 async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     """Set up Speedport from a config entry."""
+    await async_sanitize_entry_and_registry(hass, entry, "Speedport")
     host = entry.data[CONF_HOST]
     password = entry.data[CONF_PASSWORD]
     use_https = entry.data.get(CONF_USE_HTTPS, False)

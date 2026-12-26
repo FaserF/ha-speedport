@@ -296,6 +296,7 @@ class SpeedportSensor(SpeedportEntity, SensorEntity):
     """Speedport sensor entity."""
 
     _attr_should_poll = False
+    _unrecorded_attributes = frozenset({"calls", "phone_number", "devices"})
     entity_description: SpeedportSensorEntityDescription
 
     def __init__(
