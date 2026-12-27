@@ -6,8 +6,7 @@ import logging
 import re
 from typing import Any
 
-from .exceptions import SpeedportConnectionError
-from .models import SpeedportData, WlanDevice
+from .models import SpeedportConnectionError, SpeedportData, WlanDevice
 
 _LOGGER = logging.getLogger(__name__)
 
