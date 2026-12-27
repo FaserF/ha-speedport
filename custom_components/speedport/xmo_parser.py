@@ -6,6 +6,9 @@ import logging
 import re
 from typing import Any
 
+from .exceptions import SpeedportConnectionError
+from .models import SpeedportData, WlanDevice
+
 _LOGGER = logging.getLogger(__name__)
 
 def _host_value(host: dict[str, Any], key: str, *aliases: str) -> Any:
