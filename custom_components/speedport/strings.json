@@ -39,7 +39,7 @@
       },
       "privacy": {
         "title": "Data Processing & Privacy",
-        "description": "**{integration_name}** — Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
+        "description": "**{integration_name}** \u2014 Transparency Summary:\n\n- **Data processed:** {data_scope}\n- **External APIs / Data sources:** {external_apis}\n- **Destination:** {destination}\n- **Update frequency:** {frequency}\n- **Local storage:** {storage}\n\n{sentinel_status_hint}",
         "data": {
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
@@ -102,6 +102,17 @@
           "update_interval": "Polling interval between automatic updates.",
           "enable_device_tracker": "Create device_tracker entities for connected LAN/Wi-Fi clients.",
           "logout_after_fetch": "Close the router session after every poll to avoid locking out the Telekom app."
+        }
+      },
+      "backup_init": {
+        "title": "Configure Backup",
+        "data": {
+          "auto_backup": "Automatic Backup before Update",
+          "backup_retention_days": "Backup retention period (days)"
+        },
+        "data_description": {
+          "auto_backup": "Saves a local backup under /config/backups before applying an update.",
+          "backup_retention_days": "Number of days to keep local backups before pruning older files."
         }
       }
     }

@@ -14,6 +14,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
+from .backup_service import async_create_backup_snapshot
 from .const import DATA_COORDINATOR, DOMAIN
 from .coordinator import SpeedportDataCoordinator
 from .entity import SpeedportEntity
@@ -40,7 +41,7 @@ class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
     """Speedport update entity."""
 
     _attr_device_class = UpdateDeviceClass.FIRMWARE
-    _attr_supported_features = UpdateEntityFeature.INSTALL
+    _attr_supported_features = UpdateEntityFeature.INSTALL | UpdateEntityFeature.BACKUP
     _attr_name = "Firmware Update"
     _attr_should_poll = False
 
@@ -87,6 +88,10 @@ class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
         self, version: str | None, backup: bool, **kwargs: Any
     ) -> None:
         """Install an update."""
+        entry = self.coordinator.config_entry
+        auto_backup = bool(entry.options.get("auto_backup", True)) if entry else True
+        if backup or auto_backup:
+            await async_create_backup_snapshot(self.hass, pre_update=True)
         _LOGGER.info("Starting firmware update for Speedport")
         await self.coordinator.client.install_update()
         await self.coordinator.async_refresh()

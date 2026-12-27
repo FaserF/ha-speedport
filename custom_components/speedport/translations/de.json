@@ -103,6 +103,17 @@
           "enable_device_tracker": "device_tracker-Entitäten für verbundene LAN-/WLAN-Geräte erstellen.",
           "logout_after_fetch": "Router-Sitzung nach jeder Abfrage schließen, um Sperren in der Telekom-App zu vermeiden."
         }
+      },
+      "backup_init": {
+        "title": "Backup konfigurieren",
+        "data": {
+          "auto_backup": "Automatisches Backup vor Update",
+          "backup_retention_days": "Backup-Retentionzeitraum (Tage)"
+        },
+        "data_description": {
+          "auto_backup": "Speichert ein lokales Backup unter /config/backups vor dem Aktualisieren.",
+          "backup_retention_days": "Anzahl Tage, um lokale Backups aufzubewahren, bevor ältere Dateien entfernt werden."
+        }
       }
     }
   },

@@ -69,6 +69,9 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_CLIENT: client,
     }
 
+    from .backup_service import async_register_backup_service
+
+    async_register_backup_service(hass)
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
 
     async def _async_initial_sync() -> None:
