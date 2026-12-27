@@ -182,8 +182,8 @@ class SpeedportClient(
             # drops cookies for IP addresses unless unsafe=True).
             try:
                 self._session.cookie_jar._unsafe = True  # type: ignore[attr-defined]
-            except Exception:
-                pass
+            except Exception as err:
+                _LOGGER.debug("Cookie jar unsafe flag not set: %s", err)
         self._base_url = (
             f"https://{self._host}" if use_https else f"http://{self._host}"
         )

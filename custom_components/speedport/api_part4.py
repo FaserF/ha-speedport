@@ -109,7 +109,7 @@ class _SpeedportClientPart4Mixin:
                     or "login/index.html" in text
                     or "login_index_html" in text
                 ):
-                    _LOGGER.debug(
+                    __LOGGER.debug(
                         "POST session expired or redirected to login for %s", path
                     )
                     self._cached_httokens.clear()
@@ -142,8 +142,8 @@ class _SpeedportClientPart4Mixin:
             )
             if res.get("status") == "ok":
                 return True
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Direct module state call failed, falling back: %s", err)
         return await self._set_module_state(data, referer=referer)
 
     async def set_wifi_office(self, on: bool) -> bool:
@@ -161,8 +161,8 @@ class _SpeedportClientPart4Mixin:
             )
             if res.get("status") == "ok":
                 return True
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Direct module state call failed, falling back: %s", err)
         return await self._set_module_state(data, referer=referer)
 
     async def _set_module_state(
@@ -178,7 +178,7 @@ class _SpeedportClientPart4Mixin:
             "data/Modules.json", data, referer=referer, auth=True
         )
         if not result:
-            _LOGGER.debug(
+            __LOGGER.debug(
                 "POST data/Modules.json returned empty, forcing re-login and retry"
             )
             self._logged_in = False
@@ -259,7 +259,7 @@ class _SpeedportClientPart4Mixin:
                 f"POST {self._base_url}/data/Login.json failed: {exc}"
             ) from exc
         except Exception as exc:
-            _LOGGER.debug("Encrypted getChallenge attempt failed: %s", exc)
+            __LOGGER.debug("Encrypted getChallenge attempt failed: %s", exc)
 
         # Fallback to plain challenge request for older firmware / unencrypted models
         plain_data = {"getChallenge": "1"}
@@ -324,7 +324,7 @@ class _SpeedportClientPart4Mixin:
                 lock_seconds = self._extract_login_locked_seconds(result)
                 if lock_seconds is not None and lock_seconds > 0:
                     if lock_attempt == 0 and lock_seconds <= 15:
-                        _LOGGER.debug(
+                        __LOGGER.debug(
                             "Speedport login temporarily locked for %ss; waiting to retry",
                             lock_seconds,
                         )
@@ -356,7 +356,7 @@ class _SpeedportClientPart4Mixin:
             # Re-raise connection/auth errors immediately without falling back to MD5
             raise
         except Exception as exc:
-            _LOGGER.debug(
+            __LOGGER.debug(
                 "Modern login attempt failed, falling back to legacy: %s", exc
             )
 
@@ -421,6 +421,6 @@ class _SpeedportClientPart4Mixin:
                 # If we get a connection error, do not loop over other bodies
                 raise SpeedportConnectionError(f"Login request failed: {exc}") from exc
             except Exception as exc:
-                _LOGGER.debug("Login method failed: %s", exc)
+                __LOGGER.debug("Login method failed: %s", exc)
 
         raise SpeedportAuthError("All login methods failed")

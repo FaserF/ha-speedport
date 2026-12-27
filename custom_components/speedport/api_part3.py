@@ -56,8 +56,8 @@ class _SpeedportClientPart3Mixin:
         try:
             status = await self._get_json("data/Status.json")
             raw.update(status)
-        except Exception:
-            pass
+        except Exception as err:
+            _LOGGER.debug("Optional Status.json fetch failed: %s", err)
 
         # Detect legacy W 724V early using domain_name from Status.json
         # (device_name may not yet be populated at this stage)
@@ -68,7 +68,7 @@ class _SpeedportClientPart3Mixin:
             x in domain_name or x in device_name or x in model_name
             for x in ("W_724V", "W 724V")
         )
-        _LOGGER.debug(
+        __LOGGER.debug(
             "Model detection: domain_name=%s, device_name=%s, model_name=%s, is_legacy_w724v=%s",
             domain_name,
             device_name,
@@ -81,14 +81,14 @@ class _SpeedportClientPart3Mixin:
 
         if is_legacy_w724v:
             # For W 724V: fetch Status.json again after auth (session cookie may unlock more fields)
-            _LOGGER.debug("Legacy W 724V detected — fetching authenticated Status.json")
+            __LOGGER.debug("Legacy W 724V detected — fetching authenticated Status.json")
             try:
                 status_auth = await self._get_json(
                     "data/Status.json", referer="html/login/index.html"
                 )
                 raw.update(status_auth)
             except Exception as exc:
-                _LOGGER.debug("Status.json auth fetch failed (W 724V): %s", exc)
+                __LOGGER.debug("Status.json auth fetch failed (W 724V): %s", exc)
 
             # W 724V fallback endpoints for WLAN and DSL details concurrently
             legacy_eps = [
@@ -124,7 +124,7 @@ class _SpeedportClientPart3Mixin:
             except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                 raise
             except Exception as exc:
-                _LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
+                __LOGGER.debug("Overview.json fetch failed (W 724V): %s", exc)
 
         else:
             # Modern models (Smart 3, Smart 4, Smart 4R, Pro):
@@ -187,7 +187,7 @@ class _SpeedportClientPart3Mixin:
                 except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                     raise
                 except Exception as exc:
-                    _LOGGER.debug("Failed to fetch %s: %s", path, exc)
+                    __LOGGER.debug("Failed to fetch %s: %s", path, exc)
 
             # IPData fallback: if we still didn't get any public IP field, try
             # SecureStatus with auth=True as last resort — some firmwares include
@@ -206,7 +206,7 @@ class _SpeedportClientPart3Mixin:
             # If session was invalidated during the fetch of protected endpoints,
             # raise SpeedportAuthError so the coordinator performs a clean re-login and refetches.
             if not self._logged_in:
-                _LOGGER.debug(
+                __LOGGER.debug(
                     "Session expired during data fetch, raising SpeedportAuthError for retry"
                 )
                 raise SpeedportAuthError("Session expired during poll")
@@ -223,9 +223,9 @@ class _SpeedportClientPart3Mixin:
         except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
             raise
         except Exception as exc:
-            _LOGGER.debug("Login.json heartbeat failed: %s", exc)
+            __LOGGER.debug("Login.json heartbeat failed: %s", exc)
 
-        _LOGGER.debug("Merged raw keys: %s", list(raw.keys()))
+        __LOGGER.debug("Merged raw keys: %s", list(raw.keys()))
 
         # Devices — fetch sequentially with appropriate referers to avoid session conflicts.
         # Speedport Smart 4 Typ A and modern firmware return DeviceList.json without referer/token.
@@ -270,7 +270,7 @@ class _SpeedportClientPart3Mixin:
             except (SpeedportConnectionError, SpeedportAuthError, TimeoutError):
                 raise
             except Exception as exc:
-                _LOGGER.debug("Failed to fetch %s: %s", device_path, exc)
+                __LOGGER.debug("Failed to fetch %s: %s", device_path, exc)
 
         if not raw and not devices_raw:
             raise SpeedportConnectionError("No data returned from Speedport router")

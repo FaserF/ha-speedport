@@ -60,7 +60,7 @@ class _SpeedportClientPart5Mixin:
                 source = await response.text(errors="replace")
         except (TimeoutError, aiohttp.ClientError) as err:
             raise SpeedportConnectionError(
-                f"Unable to inspect router API at {self._host}: {err}"
+                f"Unable to inspect router API at {self._host}: {type(err).__name__}: {err}" if str(err).strip() else f"Unable to inspect router API at {self._host}: {type(err).__name__}"
             ) from err
 
         sha512_enabled = re.search(r"GUI_ACTIVATE_SHA512ENCODE_OPT\s*:\s*1", source)

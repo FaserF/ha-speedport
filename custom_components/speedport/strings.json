@@ -8,6 +8,11 @@
           "host": "Host or IP address",
           "password": "Router password",
           "use_https": "Use HTTPS"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the target server or device.",
+          "password": "Account or device password (stored securely).",
+          "use_https": "Connect to the Speedport web interface over HTTPS."
         }
       },
       "reconfigure": {
@@ -16,6 +21,10 @@
         "data": {
           "host": "Host or IP address",
           "password": "Router password"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the target server or device.",
+          "password": "Account or device password (stored securely)."
         }
       },
       "reauth_confirm": {
@@ -23,6 +32,9 @@
         "description": "The password for your Telekom Speedport router at {host} is invalid. Please enter the new password.",
         "data": {
           "password": "Router password"
+        },
+        "data_description": {
+          "password": "Account or device password (stored securely)."
         }
       },
       "privacy": {
@@ -32,6 +44,11 @@
           "privacy_accepted": "I understand and accept this data processing",
           "sentinel_issues_opt_in": "Optional: Share redacted error & diagnostic reports via HA Sentinel",
           "sentinel_analytics_opt_in": "Optional: Share anonymous usage counters via HA Sentinel"
+        },
+        "data_description": {
+          "privacy_accepted": "Confirm that you reviewed how this integration processes data.",
+          "sentinel_issues_opt_in": "Optionally share redacted error and diagnostic reports with HA Sentinel.",
+          "sentinel_analytics_opt_in": "Optionally share anonymous usage counters with HA Sentinel."
         }
       }
     },
@@ -75,8 +92,16 @@
             "description": "Optional GitHub API token for higher rate limits (5,000 req/h). If HA Sentinel is installed and connected to GitHub, it is used automatically.",
             "data": {
               "github_token": "GitHub Personal Access Token (optional override)"
+            },
+            "data_description": {
+              "github_token": "Optional GitHub Personal Access Token to raise API rate limits for update checks."
             }
           }
+        },
+        "data_description": {
+          "update_interval": "Polling interval between automatic updates.",
+          "enable_device_tracker": "Create device_tracker entities for connected LAN/Wi-Fi clients.",
+          "logout_after_fetch": "Close the router session after every poll to avoid locking out the Telekom app."
         }
       }
     }

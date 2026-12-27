@@ -8,6 +8,11 @@
           "host": "Host oder IP-Adresse",
           "password": "Router-Passwort",
           "use_https": "HTTPS verwenden"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Zielservers oder Geräts.",
+          "password": "Konto- oder Gerätepasswort (sicher gespeichert).",
+          "use_https": "Über HTTPS mit der Weboberfläche des Speedport verbinden."
         }
       },
       "reconfigure": {
@@ -16,6 +21,10 @@
         "data": {
           "host": "Host oder IP-Adresse",
           "password": "Router-Passwort"
+        },
+        "data_description": {
+          "host": "Hostname oder IP-Adresse des Zielservers oder Geräts.",
+          "password": "Konto- oder Gerätepasswort (sicher gespeichert)."
         }
       },
       "reauth_confirm": {
@@ -23,6 +32,9 @@
         "description": "Das Passwort für deinen Telekom Speedport Router unter {host} ist ungültig. Bitte gib das neue Passwort ein.",
         "data": {
           "password": "Router-Passwort"
+        },
+        "data_description": {
+          "password": "Konto- oder Gerätepasswort (sicher gespeichert)."
         }
       },
       "privacy": {
@@ -32,6 +44,11 @@
           "privacy_accepted": "Ich habe die Datenverarbeitung verstanden und akzeptiere sie",
           "sentinel_issues_opt_in": "Optional: Geschwärzte Fehler- & Diagnoseberichte über HA Sentinel teilen",
           "sentinel_analytics_opt_in": "Optional: Anonyme Nutzungszähler über HA Sentinel teilen"
+        },
+        "data_description": {
+          "privacy_accepted": "Bestätige, dass du die Datenverarbeitung dieser Integration geprüft hast.",
+          "sentinel_issues_opt_in": "Optional bereinigte Fehler- und Diagnoseberichte mit HA Sentinel teilen.",
+          "sentinel_analytics_opt_in": "Optional anonyme Nutzungszähler mit HA Sentinel teilen."
         }
       }
     },
@@ -75,8 +92,16 @@
             "description": "Optionaler GitHub-API-Token für höhere Limits (5.000 Anfr./h). Wenn HA Sentinel installiert und mit GitHub verbunden ist, wird es automatisch genutzt.",
             "data": {
               "github_token": "GitHub Personal Access Token (optionales Override)"
+            },
+            "data_description": {
+              "github_token": "Optionales GitHub Personal Access Token zur Erhöhung der API-Limits für Update-Prüfungen."
             }
           }
+        },
+        "data_description": {
+          "update_interval": "Abfrageintervall zwischen automatischen Aktualisierungen.",
+          "enable_device_tracker": "device_tracker-Entitäten für verbundene LAN-/WLAN-Geräte erstellen.",
+          "logout_after_fetch": "Router-Sitzung nach jeder Abfrage schließen, um Sperren in der Telekom-App zu vermeiden."
         }
       }
     }
