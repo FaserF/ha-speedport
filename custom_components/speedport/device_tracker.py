@@ -17,6 +17,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from .api import WlanDevice
 from .const import CONF_ENABLE_DEVICE_TRACKER, DATA_COORDINATOR, DOMAIN
 from .coordinator import SpeedportDataCoordinator
+from .device_identity import RouterPeerBridge, normalize_mac
 
 _LOGGER = logging.getLogger(__name__)
 
@@ -53,16 +54,39 @@ async def async_setup_entry(
             _LOGGER.debug("Coordinator data is None, no device trackers added yet")
             return
         new_entities = []
+        peer_hostnames: dict[str, str] = {}
         for device in coordinator.data.devices:
-            mac = device.mac.lower()
-            if mac and mac not in tracked:
-                tracked.add(mac)
+            mac = normalize_mac(device.mac) or device.mac.lower()
+            if mac and device.hostname:
+                peer_hostnames[mac] = device.hostname
+            if not mac or mac in tracked:
+                continue
+            # Yield duplicate LAN device_tracker creation when a primary router
+            # peer (e.g. OpenWrt) already owns this normalized MAC.
+            if RouterPeerBridge.is_mac_owned_by_primary(
+                hass, mac, exclude_domain=DOMAIN
+            ):
                 _LOGGER.debug(
-                    "Adding device tracker for %s (%s)",
+                    "Skipping duplicate Speedport tracker for %s (%s) — owned by primary LAN peer",
                     device.hostname or "unknown",
                     mac,
                 )
-                new_entities.append(SpeedportDeviceTracker(coordinator, mac))
+                continue
+            tracked.add(mac)
+            _LOGGER.debug(
+                "Adding device tracker for %s (%s)",
+                device.hostname or "unknown",
+                mac,
+            )
+            new_entities.append(SpeedportDeviceTracker(coordinator, mac))
+        RouterPeerBridge.publish(
+            hass,
+            domain=DOMAIN,
+            entry_id=entry.entry_id,
+            role="wan_peer",
+            macs=set(peer_hostnames.keys()),
+            hostnames=peer_hostnames,
+        )
         if new_entities:
             _LOGGER.debug("Adding %d new device tracker entities", len(new_entities))
             async_add_entities(new_entities)
@@ -75,6 +99,9 @@ async def async_setup_entry(
 
     # Register callback to add new devices on each update
     entry.async_on_unload(coordinator.async_add_listener(_add_new_devices))
+    entry.async_on_unload(
+        lambda: RouterPeerBridge.unregister(hass, DOMAIN, entry.entry_id)
+    )
 
     # Add devices from initial data
     _add_new_devices()
