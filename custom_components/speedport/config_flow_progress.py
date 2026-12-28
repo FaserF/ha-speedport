@@ -60,7 +60,9 @@ class ProgressFlowMixin:
                     )
                 except TimeoutError:
                     _LOGGER.debug(
-                        "Progress task exceeded fast timeout, continuing in background"
+                        "Fast timeout (%.2fs) elapsed for step %s; showing progress",
+                        fast_timeout,
+                        name,
                     )
                 except Exception as exc:  # noqa: BLE001
                     self._progress_task = None

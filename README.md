@@ -64,10 +64,12 @@ Home Assistant integration for Telekom Speedport Modem/Router
 | `update_interval` | `options:init` | `option` | Update interval (seconds) |
 | `enable_device_tracker` | `options:init` | `option` | Enable device tracking |
 | `logout_after_fetch` | `options:init` | `option` | Log out after each fetch (prevents Telekom Zuhause App lockout) |
+| `auto_backup` | `options:backup_init` | `option` | Automatic Backup before Update |
+| `backup_retention_days` | `options:backup_init` | `option` | Backup retention period (days) |
 
 ## 🔌 Services & Endpoints
 
-**Home Assistant Services:** `speedport.generate_report`, `speedport.get_raw_data`, `speedport.reboot`, `speedport.reconnect`, `speedport.wps_on`
+**Home Assistant Services:** `speedport.create_backup`, `speedport.generate_report`, `speedport.get_raw_data`, `speedport.reboot`, `speedport.reconnect`, `speedport.wps_on`
 
 ## 🔌 Integrations & Protocols
 
