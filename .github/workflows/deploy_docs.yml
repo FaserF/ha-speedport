@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: read
+  packages: read
   pages: write
   id-token: write
 
@@ -17,3 +18,6 @@ concurrency:
 jobs:
   deploy:
     uses: FaserF/repo-template/.github/workflows/reusable-pages.yml@v12
+    with:
+      config_path: .pages.yml
+      node_version: "24"
