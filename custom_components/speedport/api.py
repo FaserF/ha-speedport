@@ -181,7 +181,7 @@ class SpeedportClient(
             # Allow cookies when host is configured with an IP address (default aiohttp behavior
             # drops cookies for IP addresses unless unsafe=True).
             try:
-                self._session.cookie_jar._unsafe = True  # type: ignore[attr-defined]
+                self._session.cookie_jar._unsafe = True
             except Exception as err:
                 _LOGGER.debug("Cookie jar unsafe flag not set: %s", err)
         self._base_url = (

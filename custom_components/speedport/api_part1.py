@@ -14,10 +14,8 @@ from .models import (
     WlanDevice,
     _format_mac,
 )
-from .xmo import (
-    XMO_STATUS_PATHS,
-    build_sagemcom_data,
-)
+from .xmo import XMO_STATUS_PATHS
+from .xmo_parser import build_sagemcom_data
 
 _LOGGER = logging.getLogger(__name__)
 DEFAULT_KEY = "cdc0cac1280b516e674f0057e4929bca84447cca8425007e33a88a5cf598a190"
