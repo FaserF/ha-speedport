@@ -7,7 +7,6 @@ from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
 import voluptuous as vol
-from homeassistant.core import HomeAssistant
 
 from custom_components.speedport import (
     _async_update_listener,
@@ -35,7 +34,7 @@ from custom_components.speedport.models import SpeedportData, WlanDevice
 
 
 @pytest.mark.asyncio
-async def test_async_setup_and_entry_lifecycle(hass: HomeAssistant) -> None:
+async def test_async_setup_and_entry_lifecycle(hass: Any) -> None:
     """Test async_setup, async_setup_entry, initial sync branches, update listener, and unload."""
     assert await async_setup(hass, {}) is True
 
@@ -175,7 +174,7 @@ async def test_async_setup_and_entry_lifecycle(hass: HomeAssistant) -> None:
 
 
 @pytest.mark.asyncio
-async def test_initial_sync_auth_and_connection_errors(hass: HomeAssistant) -> None:
+async def test_initial_sync_auth_and_connection_errors(hass: Any) -> None:
     """Test _async_initial_sync handles auth failure (starts reauth) and connection failure."""
     entry = MagicMock(entry_id="entry_err")
     entry.data = {"host": "192.0.2.1", "password": "bad"}
@@ -208,7 +207,7 @@ async def test_initial_sync_auth_and_connection_errors(hass: HomeAssistant) -> N
 
 
 @pytest.mark.asyncio
-async def test_frontend_panel_setup(hass: HomeAssistant) -> None:
+async def test_frontend_panel_setup(hass: Any) -> None:
     """Test frontend panel registration delegates to panel_loader."""
     with patch(
         "custom_components.speedport.frontend.panel.async_setup_ha_panel_frontend",
