@@ -104,8 +104,9 @@ class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
         """Install an update."""
         entry = self.coordinator.config_entry
         auto_backup = bool(entry.options.get("auto_backup", True)) if entry else True
-        if backup or auto_backup:
-            await async_create_backup_snapshot(self.hass, pre_update=True)
+        hass = getattr(self, "hass", None)
+        if (backup or auto_backup) and hass is not None:
+            await async_create_backup_snapshot(hass, pre_update=True)
         _LOGGER.info("Starting firmware update for Speedport")
         await self.coordinator.client.install_update()
         await self.coordinator.async_refresh()
