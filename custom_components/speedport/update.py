@@ -51,6 +51,13 @@ class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
         assert coordinator.config_entry is not None
         self._attr_unique_id = f"{coordinator.config_entry.entry_id}_update"
 
+    async def async_added_to_hass(self) -> None:
+        """When entity is added to hass."""
+        await super().async_added_to_hass()
+        self.async_on_remove(
+            self.coordinator.async_add_listener(self.async_write_ha_state)
+        )
+
     def version_is_newer(self, latest_version: str, installed_version: str) -> bool:
         """Compare latest against installed without triggering downgrade prompts."""
         from .update_base import version_is_newer as _base_version_is_newer
@@ -83,6 +90,13 @@ class SpeedportUpdateEntity(SpeedportEntity, UpdateEntity):
     def in_progress(self) -> bool:
         """Return if update is in progress."""
         return False
+
+    @property
+    def update_available(self) -> bool:
+        """Return True if an update is available."""
+        if self.coordinator.data is None:
+            return False
+        return self.coordinator.data.update_available
 
     async def async_install(
         self, version: str | None, backup: bool, **kwargs: Any

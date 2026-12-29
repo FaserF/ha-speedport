@@ -104,6 +104,7 @@ async def test_async_setup_and_entry_lifecycle(hass):
         SERVICE_WPS_ON,
         SERVICE_GET_RAW_DATA,
         SERVICE_GENERATE_REPORT,
+        "create_backup",
     }
 
     # 1. Run initial sync coroutine: success
